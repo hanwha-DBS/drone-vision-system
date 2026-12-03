@@ -214,3 +214,7 @@ desktop.ini
 
 node_modules/
 *.part
+
+# electron-vite build output
+out/
+package-lock.json

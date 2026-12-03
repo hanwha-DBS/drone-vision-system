@@ -1,12 +1,22 @@
 {
   "name": "drone-vision-system",
-  "version": "0.9.5",
-  "main": "main.js",
+  "version": "0.9.6",
+  "private": true,
+  "main": "out/main/index.js",
   "scripts": {
-    "start": "electron ."
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false"
   },
   "dependencies": {
-    "electron": "^41.2.1",
     "zeromq": "^6.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "electron": "^41.2.1",
+    "electron-vite": "5.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
   }
 }

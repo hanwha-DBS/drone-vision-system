@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Hanwha · Drone Detection System</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div class="shell">
+        <!-- ============ TOP BAR ============ -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <img id="brandLogoImg" alt="Hanwha" class="brand-logo-img" />
+                </div>
+                <div>
+                    <div class="brand-name">Hanwha</div>
+                    <div class="brand-sub">Drone Detection System</div>
+                </div>
+            </div>
+
+            <label class="lang-switch" style="margin-left:auto;" data-i18n-title="common.language" title="언어">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <select id="langSelect" aria-label="Language"></select>
+            </label>
+            <button id="settingsBtn" class="settings-btn" data-i18n-title="settings.title" title="감지/분석 설정">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-i18n="common.settings">설정</span>
+            </button>
+        </header>
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar">
+            <div>
+                <div class="nav-group-label">Operations</div>
+                <button class="nav-item active" data-view="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span data-i18n="nav.dashboard">대시보드</span>
+                </button>
+                <button class="nav-item" data-view="live">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg>
+                    <span data-i18n="nav.live">실시간 관제</span>
+                </button>
+                <button class="nav-item" data-view="events">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>
+                    <span data-i18n="nav.events">이벤트 아카이브</span>
+                    <span class="nav-tag" id="navEventsCount">0</span>
+                </button>
+            </div>
+
+            <div>
+                <div class="nav-group-label">System</div>
+                <button class="nav-item" data-action="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span data-i18n="common.settings">설정</span>
+                </button>
+            </div>
+
+            <div class="sidebar-foot" style="margin-top: auto;">v0.9.0 · Local Build</div>
+        </aside>
+
+        <!-- ============ CONTENT ============ -->
+        <main class="content">
+            <div id="engineBanner" class="engine-banner">
+                <span class="dot"></span>
+                <span id="engineBannerText" data-i18n="engine.bannerDefault">AI 엔진 연결에 문제가 발생했습니다.</span>
+            </div>
+            <div id="enginePrep" class="engine-prep">
+                <div class="engine-prep-head">
+                    <span class="label"><span class="spinner"></span><span id="enginePrepText" data-i18n="engine.preparing">AI 엔진을 준비하고 있습니다…</span></span>
+                    <span class="pct" id="enginePrepPct">0%</span>
+                </div>
+                <div class="engine-prep-track"><div class="engine-prep-fill" id="enginePrepFill"></div></div>
+                <div class="engine-prep-sub" id="enginePrepSub"></div>
+                <div class="engine-prep-stages" id="enginePrepStages"></div>
+            </div>
+
+            <!-- ============ VIEW HEADER ============ -->
+            <div class="view-header">
+                <div>
+                    <div class="view-title" id="viewTitle">대시보드</div>
+                    <div class="view-desc" id="viewDesc">현장 관제 시스템 개요</div>
+                </div>
+                <div class="view-header-meta">
+                    <span><span class="led"></span>System Online</span>
+                    <span class="view-clock" id="viewClock">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- ============ VIEW: DASHBOARD ============ -->
+            <div class="view active" data-view-panel="dashboard">
+                <section class="dash-hero">
+                    <div class="dash-hero-main card">
+                        <div class="dash-hero-eyebrow" data-i18n="dash.riskEyebrow">현재 현장 위험도</div>
+                        <div class="dash-risk-big risk-clear" data-mirror-risk="riskBadge">CLEAR</div>
+                        <div class="dash-hero-sub" data-mirror="missionState">대기 중</div>
+                    </div>
+                    <div class="dash-hero-side card">
+                        <div class="dash-line"><span data-i18n="dash.engine">AI 엔진</span><b data-mirror="engineStatus">Engine</b></div>
+                        <div class="dash-line"><span data-i18n="dash.device">실행 디바이스</span><b data-mirror="deviceBadge">Device · —</b></div>
+                        <div class="dash-line"><span data-i18n="dash.profile">분석 프로필</span><b data-mirror="profileMeta">balanced</b></div>
+                        <div class="dash-line"><span data-i18n="dash.selectedVideo">선택 영상</span><b data-mirror="selectedVideo">없음</b></div>
+                    </div>
+                </section>
+
+                <section class="dash-kpis">
+                    <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpi.persons">현재 사람</div><div class="kpi-value" data-mirror="currentPersons">0</div><div class="kpi-foot">PERSON · live</div></div>
+                    <div class="kpi-card warn"><div class="kpi-label" data-i18n="kpi.vehicles">현재 차량</div><div class="kpi-value" data-mirror="currentVehicles">0</div><div class="kpi-foot">VEHICLE · live</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.savedEvents">저장 이벤트</div><div class="kpi-value" data-mirror="eventCount">0</div><div class="kpi-foot">SAVED</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.analyzed">분석 완료</div><div class="kpi-value small" data-mirror="analysisCount">0</div><div class="kpi-foot">ANALYZED</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.streamFps">원본 FPS</div><div class="kpi-value small" data-mirror="streamFps">0.0</div><div class="kpi-foot">STREAM</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.inferFps">추론 FPS</div><div class="kpi-value small" data-mirror="inferenceFps">0.0</div><div class="kpi-foot">INFERENCE</div></div>
+                </section>
+
+                <section class="card dash-actions">
+                    <div>
+                        <div class="card-title" data-i18n="dash.quick">빠른 실행</div>
+                        <div class="card-sub" data-i18n="dash.quickSub">실시간 관제 화면으로 이동하거나 저장된 이벤트를 확인하세요.</div>
+                    </div>
+                    <div class="dash-actions-btns">
+                        <button class="btn-primary" data-goto-view="live">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span data-i18n="dash.startLive">실시간 관제 시작</span>
+                        </button>
+                        <button class="btn-ghost" data-goto-view="events" data-i18n="nav.events">이벤트 아카이브</button>
+                        <button class="btn-ghost" data-action="settings" data-i18n="dash.detectSettings">감지 설정</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ============ VIEW: LIVE ============ -->
+            <div class="view" data-view-panel="live">
+            <!-- Mission Bar -->
+            <section id="liveSection" class="mission-bar" style="grid-template-columns: 1fr; gap: 0;">
+                <div class="mission-split">
+                    <div class="mission-info">
+                        <div class="mission-row">
+                            <div id="missionState" class="mission-state idle"><span class="led"></span>대기 중</div>
+                            <div id="streamInfo" class="tag" style="display:none">stream idle</div>
+                            <div id="runModeTag" class="tag" data-i18n="modeTag.manual">수동 모드</div>
+                            <div id="engineStatus" class="led-pill"><span class="led"></span>Engine</div>
+                            <div id="deviceBadge" class="led-pill" style="display:none">Device · —</div>
+                            <div id="riskBadge" class="led-pill risk-badge risk-clear" style="display:none">CLEAR</div>
+                        </div>
+                        <div class="mission-meta">
+                            <span><span data-i18n="dash.selectedVideo">선택 영상</span><b id="selectedVideo" data-i18n="common.none">없음</b></span>
+                            <span><span data-i18n="meta.sampling">샘플링</span><b id="samplingMeta">3초</b></span>
+                            <span><span data-i18n="meta.profile">프로필</span><b id="profileMeta">balanced</b></span>
+                        </div>
+                    </div>
+                    <div class="mission-controls">
+                        <div class="mode-toggle" id="modeToggle" data-i18n-title="mode.tooltip" title="사진: 단일 이미지 분석 / 수동: 직접 선택 / 자동: 폴더 감시 / 스트림: 스트리밍 주소 분석">
+                            <button class="mode-opt" data-mode="photo" data-i18n="mode.photo">사진 분석</button>
+                            <button class="mode-opt active" data-mode="manual" data-i18n="mode.manual">수동</button>
+                            <button class="mode-opt" data-mode="auto" data-i18n="mode.auto">자동</button>
+                            <button class="mode-opt" data-mode="stream" data-i18n="mode.stream">스트림</button>
+                        </div>
+                        <div class="ctl-group">
+                            <label for="intervalRange" data-i18n="ctl.interval">분석 간격</label>
+                            <input type="range" id="intervalRange" min="1" max="10" value="3" />
+                            <span class="ctl-value" id="intervalValue">3s</span>
+                        </div>
+                        <div class="ctl-group">
+                            <label for="profileSelect" data-i18n="meta.profile">프로필</label>
+                            <select id="profileSelect">
+                                <option value="fast">fast</option>
+                                <option value="balanced" selected>balanced</option>
+                                <option value="accurate">accurate</option>
+                            </select>
+                        </div>
+                        <button id="analyzeBtn" class="btn-primary" disabled>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span data-i18n="btn.analyze">드론 영상 선택 후 분석 시작</span>
+                        </button>
+                        <button id="stopBtn" class="btn-danger" disabled>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+                            <span data-i18n="btn.stop">분석 중지</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="watch-row" id="watchRow">
+                    <span class="watch-status-dot" id="watchStatusDot"></span>
+                    <span style="font-weight: 600;" data-i18n="watch.folder">감시 폴더</span>
+                    <span class="watch-folder-path empty" id="watchFolderPath" data-i18n="watch.notSelected">선택되지 않음</span>
+                    <button id="selectFolderBtn" class="btn-ghost">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span data-i18n="watch.browse">찾아보기</span>
+                    </button>
+                    <span class="queue-badge" id="queueBadge">대기열 0</span>
+                    <span class="watch-last" id="lastDetected">최근 감지: —</span>
+                </div>
+                <div class="watch-row" id="streamRow">
+                    <span class="watch-status-dot" id="streamStatusDot"></span>
+                    <span style="font-weight: 600;" data-i18n="stream.url">스트림 주소</span>
+                    <input type="text" id="streamUrlInput" class="stream-url-input" spellcheck="false"
+                           data-i18n-placeholder="stream.placeholder" placeholder="rtsp://… 또는 http://… 스트리밍 주소를 입력하세요" />
+                    <span class="watch-last" id="streamHint" data-i18n="stream.hint">시작을 누르면 실시간 드론 영상에 스트리밍되며 분석이 시작됩니다.</span>
+                </div>
+            </section>
+
+            <!-- KPI Strip -->
+            <section class="kpi-strip">
+                <div class="kpi-card accent">
+                    <div class="kpi-label" data-i18n="kpi.persons">현재 사람</div>
+                    <div class="kpi-value" id="currentPersons">0</div>
+                    <div class="kpi-foot">PERSON · live</div>
+                </div>
+                <div class="kpi-card warn">
+                    <div class="kpi-label" data-i18n="kpi.vehicles">현재 차량</div>
+                    <div class="kpi-value" id="currentVehicles">0</div>
+                    <div class="kpi-foot">VEHICLE · live</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" data-i18n="kpi.events">이벤트</div>
+                    <div class="kpi-value" id="eventCount">0</div>
+                    <div class="kpi-foot">SAVED</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" data-i18n="kpi.snapshots">스냅샷</div>
+                    <div class="kpi-value small" id="snapshotCount">0</div>
+                    <div class="kpi-foot">SAMPLES</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" data-i18n="kpi.analyzed">분석 완료</div>
+                    <div class="kpi-value small" id="analysisCount">0</div>
+                    <div class="kpi-foot">ANALYZED</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" data-i18n="kpi.streamFps">원본 FPS</div>
+                    <div class="kpi-value small" id="streamFps">0.0</div>
+                    <div class="kpi-foot">STREAM</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" data-i18n="kpi.inferFps">추론 FPS</div>
+                    <div class="kpi-value small" id="inferenceFps">0.0</div>
+                    <div class="kpi-foot">INFERENCE</div>
+                </div>
+            </section>
+
+            <!-- Ops Grid -->
+            <section class="ops-grid">
+                <!-- Left column -->
+                <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0;">
+                    <div class="card viewer-card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">
+                                    <span id="recDot" class="rec-dot idle"></span>
+                                    <span data-i18n="live.title">실시간 드론 영상</span>
+                                </div>
+                                <div class="card-sub" id="statusLine" data-i18n="live.preparing">Python 엔진과 모델을 준비하고 있습니다.</div>
+                            </div>
+                            <div class="card-tags">
+                                <span class="tag" id="frameTag">frame · 0 / 0</span>
+                            </div>
+                        </div>
+                        <div class="viewer-stage">
+                            <video id="liveVideo" muted playsinline preload="auto"></video>
+                            <img id="liveStreamImg" data-i18n-alt="live.streamAlt" alt="실시간 스트림" style="display: none;" />
+                            <div class="hud-corner-tl"></div>
+                            <div class="hud-corner-tr"></div>
+                            <div class="hud-corner-bl"></div>
+                            <div class="hud-corner-br"></div>
+                            <div class="viewer-hud">
+                                <div class="hud-row">
+                                    <div id="hudRisk" class="hud-risk-banner risk-clear">CLEAR</div>
+                                    <div class="hud-pill" id="hudTime">⏱ 0.0s</div>
+                                </div>
+                                <div class="hud-row">
+                                    <div class="hud-pill" id="hudCounts">👤 0 · 🚗 0</div>
+                                    <div class="hud-pill" id="hudFps">⚡ 0.0 fps</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress-row">
+                            <button id="pauseBtn" class="pause-btn" disabled data-i18n-title="live.pauseTitle" title="일시정지 / 재개">
+                                <svg class="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                                <svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><polygon points="7 4 19 12 7 20 7 4"/></svg>
+                            </button>
+                            <button id="captureBtn" class="pause-btn" disabled data-i18n-title="live.captureTitle" title="현재 프레임 캡처 후 분석 (일시정지 중)">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            </button>
+                            <div class="progress-label" id="progressText" data-i18n="mission.idle">대기 중</div>
+                            <div class="progress-bar" id="progressBar" data-i18n-title="live.seekTitle" title="클릭하거나 드래그해 분석 위치를 이동합니다">
+                                <div id="progressFill" class="progress-fill"></div>
+                                <div id="progressKnob" class="progress-knob"></div>
+                            </div>
+                            <div class="progress-percent" id="progressPercent">0%</div>
+                        </div>
+                        <div class="status-line" id="riskSummary" data-i18n="risk.summary.clear">현재 감지된 사람이나 차량이 없습니다.</div>
+                    </div>
+
+                    <div class="card geo-result-card" id="geoResultCard">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title" data-i18n="geo.title">탐지 위치 좌표</div>
+                                <div class="card-sub" data-i18n="geo.sub">탐지된 사람·차량의 추정 지리좌표</div>
+                            </div>
+                            <span class="badge-est" data-i18n="geo.est">추정</span>
+                        </div>
+                        <div class="geo-table-wrap">
+                            <table class="geo-table">
+                                <thead>
+                                    <tr><th>#</th><th data-i18n="geo.type">종류</th><th data-i18n="geo.conf">신뢰도</th><th data-i18n="geo.lat">위도</th><th data-i18n="geo.lon">경도</th><th data-i18n="geo.alt">고도(m)</th></tr>
+                                </thead>
+                                <tbody id="geoTableBody">
+                                    <tr><td colspan="6"><div class="geo-empty" data-i18n="geo.empty">탐지된 대상이 없습니다.</div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right rail -->
+                <aside class="rail">
+                    <div class="card snapshot-card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title" data-i18n="snap.title">캡처 스냅샷</div>
+                                <div class="card-sub" id="snapshotTimestamp" data-i18n="snap.none">아직 캡처된 스냅샷이 없습니다.</div>
+                                <div class="snapshot-progress" id="snapshotProgress" hidden>
+                                    <div class="snapshot-progress-bar" id="snapshotProgressBar"><div class="snapshot-progress-fill" id="snapshotProgressFill"></div></div>
+                                    <div class="snapshot-progress-label" id="snapshotProgressLabel"></div>
+                                </div>
+                                <div class="snapshot-gauge" id="snapshotGauge">
+                                    <div class="gauge-names"><span data-i18n="gauge.capture">캡처</span><span data-i18n="gauge.analysis">분석</span></div>
+                                    <div class="gauge-scroll" id="gaugeScroll">
+                                        <div class="gauge-track" id="gaugeCaptureTrack"></div>
+                                        <div class="gauge-track" id="gaugeAnalysisTrack"></div>
+                                    </div>
+                                    <div class="gauge-values">
+                                        <span class="gauge-value" id="gaugeCaptureValue"></span>
+                                        <span class="gauge-value" id="gaugeAnalysisValue"></span>
+                                    </div>
+                                    <div class="gauge-legend">
+                                        <span><i style="background:var(--safe)"></i><span data-i18n="legend.none">감지 없음</span></span>
+                                        <span><i style="background:var(--notice)"></i><span data-i18n="label.vehicle">차량</span></span>
+                                        <span><i style="background:var(--warn)"></i><span data-i18n="label.person">사람</span></span>
+                                        <span><i style="background:var(--danger)"></i><span data-i18n="legend.both">사람+차량</span></span>
+                                        <span><i style="background:var(--brand-weak)"></i><span data-i18n="legend.pending">분석 대기</span></span>
+                                        <span><i class="gauge-cell skipped" style="flex:none"></i><span data-i18n="legend.skipped">미분석</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="snapshot-head-actions">
+                                <button id="loadImageBtn" class="btn-ghost" style="display:none;" data-i18n-title="snap.loadTitle" title="이미지를 불러와 즉시 분석합니다" data-i18n="snap.load">불러오기</button>
+                                <div class="tab-group" id="snapshotTabs">
+                                    <button class="tab" data-view="raw" data-i18n="snap.tabRaw">원본</button>
+                                    <button class="tab" data-view="annotated" data-i18n="snap.tabAnnotated">분석</button>
+                                    <button class="tab active" data-view="split" data-i18n="snap.tabSplit">분할</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="imagePair" class="image-pair split">
+                            <div class="image-cell" data-cell="raw" data-wait-label="스냅샷 대기 중…">
+                                <img id="snapshotImage" data-i18n-alt="snap.rawAlt" alt="원본 스냅샷" />
+                                <div class="image-tag" id="snapshotTag">RAW</div>
+                            </div>
+                            <div class="image-cell" data-cell="annotated" data-wait-label="스냅샷 대기 중…">
+                                <img id="analysisImage" data-i18n-alt="snap.resultAlt" alt="분석 결과" />
+                                <div class="image-tag analysis" id="analysisTag">ANNOTATED</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card geo-settings-card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title" data-i18n="geoSet.title">좌표 설정</div>
+                                <div class="card-sub" data-i18n="geoSet.sub">드론 텔레메트리 · 좌표 산출 기준</div>
+                            </div>
+                            <label class="geo-toggle">
+                                <input type="checkbox" id="geoToggle" checked />
+                                <span data-i18n="geoSet.show">좌표 표시</span>
+                            </label>
+                        </div>
+                        <div class="geo-note"><span class="badge-est" data-i18n="geo.est">추정</span> <span data-i18n="geoSet.note">가정 텔레메트리 기반 · 측량 정확도 아님</span></div>
+                        <details class="geo-tele-wrap" open>
+                            <summary data-i18n="geoSet.summary">드론 텔레메트리 (DJI Pilot 값 입력 → 실제 위치로 테스트)</summary>
+                            <div class="geo-tele">
+                                <label><span data-i18n="geo.lat">위도</span><input type="number" step="0.000001" id="teleLat" /></label>
+                                <label><span data-i18n="geo.lon">경도</span><input type="number" step="0.000001" id="teleLon" /></label>
+                                <label><span data-i18n="tele.agl">고도 AGL(m)</span><input type="number" step="1" id="teleAgl" /></label>
+                                <label><span data-i18n="tele.heading">방위(°)</span><input type="number" step="1" id="teleHeading" /></label>
+                                <label><span data-i18n="tele.pitch">짐벌각(°)</span><input type="number" step="1" id="telePitch" /></label>
+                                <label><span data-i18n="tele.vfov">수직화각(°)</span><input type="number" step="1" id="teleVfov" /></label>
+                            </div>
+                        </details>
+                    </div>
+                </aside>
+            </section>
+            </div><!-- /view: live -->
+
+            <!-- ============ VIEW: EVENTS ============ -->
+            <div class="view" data-view-panel="events">
+            <!-- Events archive -->
+            <section id="eventsSection" class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title" data-i18n="nav.events">이벤트 아카이브</div>
+                        <div class="card-sub" id="resultPath" data-i18n="events.savedHint">감지 결과는 results/events 폴더에 저장됩니다.</div>
+                    </div>
+                    <div class="card-tags">
+                        <button id="openEventFolderBtn" class="btn-ghost" disabled data-i18n="events.openFolder">저장 폴더 열기</button>
+                    </div>
+                </div>
+                <div id="recentEvents" class="events-grid">
+                    <div class="empty" data-i18n="events.empty">아직 저장된 이벤트가 없습니다.</div>
+                </div>
+            </section>
+            </div><!-- /view: events -->
+        </main>
+    </div>
+
+    <!-- Image preview modal -->
+    <div id="imageModal" class="modal">
+        <div class="modal-card image-modal-card">
+            <div class="modal-head">
+                <div class="modal-title" data-i18n="modal.zoomTitle">이미지 확대 보기</div>
+                <div class="modal-head-actions">
+                    <span id="modalCounter" class="modal-counter"></span>
+                    <button id="zoomOutBtn" class="btn-ghost" data-i18n-title="modal.zoomOut" title="축소 (휠 아래로)">−</button>
+                    <button id="zoomResetBtn" class="btn-ghost" data-i18n-title="modal.zoomReset" title="원래 크기로">100%</button>
+                    <button id="zoomInBtn" class="btn-ghost" data-i18n-title="modal.zoomIn" title="확대 (휠 위로)">+</button>
+                    <button id="closeModalBtn" class="btn-ghost" data-i18n="common.close">닫기</button>
+                </div>
+            </div>
+            <div id="modalStage" class="modal-stage">
+                <button id="prevImgBtn" class="nav-arrow prev" data-i18n-title="modal.prev" title="이전 (←)" data-i18n-aria-label="modal.prevAria" aria-label="이전">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <img id="modalImage" class="modal-image" data-i18n-alt="modal.imageAlt" alt="확대 이미지" draggable="false" />
+                <button id="nextImgBtn" class="nav-arrow next" data-i18n-title="modal.next" title="다음 (→)" data-i18n-aria-label="modal.nextAria" aria-label="다음">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+            <div id="modalCaption" class="modal-caption"></div>
+        </div>
+    </div>
+
+    <!-- Settings modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-card settings-card">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title" data-i18n="settings.title">감지 / 분석 설정</div>
+                    <div class="modal-caption" style="margin-top:4px;" id="settingsDeviceNote">실행 디바이스: —</div>
+                </div>
+                <button id="settingsCloseBtn" class="btn-ghost" data-i18n="common.close">닫기</button>
+            </div>
+
+            <div class="modal-body" id="settingsBody">
+                <div class="settings-group">
+                    <div class="settings-group-title" data-i18n="settings.gSensitivity">감지 민감도</div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.personScore">사람 최소 점수</div>
+                            <div class="setting-desc" data-i18n="settings.personScoreDesc">이 신뢰도 미만의 사람 감지는 무시됩니다. 높일수록 오탐↓, 놓침↑.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="range" id="setPersonScore" min="0" max="0.9" step="0.01" />
+                            <span class="setting-val" id="setPersonScoreVal">—</span>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.vehicleScore">차량 최소 점수</div>
+                            <div class="setting-desc" data-i18n="settings.vehicleScoreDesc">이 신뢰도 미만의 차량 감지는 무시됩니다.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="range" id="setVehicleScore" min="0" max="0.9" step="0.01" />
+                            <span class="setting-val" id="setVehicleScoreVal">—</span>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.modelConf">모델 신뢰도 하한</div>
+                            <div class="setting-desc" data-i18n="settings.modelConfDesc">탐지 모델이 후보를 출력하는 최저 임계값(바닥값). 보통 위 항목으로 조정합니다.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="range" id="setModelConf" min="0.01" max="0.6" step="0.01" />
+                            <span class="setting-val" id="setModelConfVal">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title" data-i18n="settings.gSampling">샘플링 / 분석</div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.interval">스크린샷(분석) 간격</div>
+                            <div class="setting-desc" data-i18n="settings.intervalDesc">몇 초마다 한 장씩 캡처해 분석할지 정합니다. 다음 분석부터 기본값으로 적용됩니다.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="number" id="setInterval" min="1" max="10" step="1" />
+                            <span class="setting-val" data-i18n="unit.secondsWord">초</span>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.confirm">트랙 확정 후에만 알람</div>
+                            <div class="setting-desc" data-i18n="settings.confirmDesc">여러 프레임 연속 감지된 객체만 이벤트로 인정합니다. 깜빡이는 일시적 오탐 제거에 효과적.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="setRequireConfirm" /><span class="slider"></span></label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title" data-i18n="settings.gVlm">의미 검증(VLM) / 이벤트</div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.vlm">VLM 의미 검증 사용</div>
+                            <div class="setting-desc" data-i18n="settings.vlmDesc">감지 박스를 의미 모델로 한 번 더 확인합니다. 끄면 빨라지지만 오탐이 늘 수 있습니다.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="setVlmEnabled" /><span class="slider"></span></label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.vlmStrict">VLM 엄격 모드</div>
+                            <div class="setting-desc" data-i18n="settings.vlmStrictDesc">바위·그림자 등 오탐 후보(부정 프롬프트) 점수가 더 높으면 탈락시킵니다.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="setVlmStrict" /><span class="slider"></span></label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.eventSave">이벤트 자동 저장</div>
+                            <div class="setting-desc" data-i18n="settings.eventSaveDesc">사람/차량 감지 시 결과 이미지를 results/events 폴더에 저장합니다.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="setEventEnabled" /><span class="slider"></span></label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.jpeg">미리보기 이미지 품질</div>
+                            <div class="setting-desc" data-i18n="settings.jpegDesc">화면에 표시되는 JPEG 품질(40~100). 낮추면 전송이 가벼워집니다.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="range" id="setJpegQuality" min="40" max="100" step="1" />
+                            <span class="setting-val" id="setJpegQualityVal">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title" data-i18n="settings.gCpu">CPU 강제 옵션 (고급)</div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.cpuSahi">CPU에서 SAHI(L2) 강제 사용</div>
+                            <div class="setting-desc" data-i18n="settings.cpuSahiDesc">GPU가 없을 때는 SAHI 타일 분할이 자동으로 꺼집니다. 켜면 작은 객체 탐지가 좋아지지만 매우 느려집니다.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="setCpuAllowSahi" /><span class="slider"></span></label>
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <div class="setting-label" data-i18n="settings.cpuVlm">CPU에서 VLM(L3) 강제 사용</div>
+                            <div class="setting-desc" data-i18n="settings.cpuVlmDesc">GPU가 없을 때는 VLM 의미 검증이 자동으로 꺼집니다. 켜면 오탐이 줄지만 프레임당 수 초 이상 느려질 수 있습니다.</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="setCpuAllowVlm" /><span class="slider"></span></label>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-desc" id="cpuForceNote" data-i18n="settings.cpuNote">이 옵션은 실행 디바이스가 CPU일 때만 적용됩니다.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <div class="foot-note" id="settingsFootNote" data-i18n="settings.footNote">변경 즉시 실행 중인 분석에도 반영됩니다.</div>
+                <div class="foot-actions">
+                    <button id="settingsResetBtn" class="btn-ghost" data-i18n="settings.reset">되돌리기</button>
+                    <button id="settingsSaveBtn" class="btn-primary" data-i18n="settings.save">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast stack -->
+    <div id="toastStack" class="toast-stack"></div>
+
+    <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

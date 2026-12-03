@@ -2,8 +2,10 @@
 # and PODMAN_RUN from podman.mk (repo bind-mounted at /app).
 #
 # Full stack in podman (engine + Electron UI in one pod, UI viewed in browser):
-#   make podman-up              build images if needed, start pod, open noVNC URL
-#   make podman-up-debug        same, engine under debugpy (attach :5678)
+#   make podman-start           build images if needed, start pod, open noVNC URL
+#                               (alias: podman-up)
+#   make podman-dev             same, UI on the electron-vite dev server (hot reload)
+#   make podman-up-debug        same as podman-start, engine under debugpy (attach :5678)
 #   make podman-logs / podman-status / podman-screenshot / podman-down
 #
 # Engine-only in podman, Electron on the host:
@@ -36,6 +38,8 @@ SCRIPT           ?= scripts/smoke_pipeline.py
 ARGS             ?=
 CMD              ?= bash
 NOVNC_URL        := http://127.0.0.1:$(NOVNC_PORT)/vnc.html?autoconnect=1&resize=scale
+# UI container mode (scripts/container/ui-entrypoint.sh): start = build + run, dev = hot reload
+UI_MODE          ?= start
 
 MEDIA_MOUNT := -v "$(MEDIA_DIR)":"$(MEDIA_DIR)":ro
 NODE_MOUNT  := -v "$(NODE_MODULES)":/app/node_modules$(if $(findstring /,$(NODE_MODULES)),:Z)
@@ -52,7 +56,7 @@ define wait_for_log
 	  printf "."; sleep 1; done; echo " timed out"; exit 1
 endef
 
-.PHONY: podman-ui-build podman-ui-rebuild _podman-ui-image _podman-ui-start podman-up podman-up-debug \
+.PHONY: podman-ui-build podman-ui-rebuild _podman-ui-image _podman-ui-start podman-up podman-start podman-dev podman-up-debug \
         _podman-pod podman-down podman-logs podman-ui-logs podman-status podman-screenshot \
         podman-ui-shell podman-node-check podman-npm-install podman-node-modules-reset podman-engine podman-engine-fg podman-app-host \
         podman-stop podman-exec podman-debug-script podman-run
@@ -79,7 +83,8 @@ _podman-pod: _podman-image _podman-ui-image
 _podman-ui-start:
 	$(PODMAN) run -d --rm --init --pod $(POD) --name $(POD_UI) --shm-size=1g \
 	  -v "$(CURDIR)":/app:Z $(NODE_MOUNT) $(MEDIA_MOUNT) \
-	  -e SCREEN=$(SCREEN) $(UI_IMAGE)
+	  -e SCREEN=$(SCREEN) -e UI_MODE=$(UI_MODE) \
+	  $(if $(filter dev,$(UI_MODE)),-e VITE_USE_POLLING=1) $(UI_IMAGE)
 	$(call wait_for_log,$(POD_UI),noVNC)
 	@echo ""; echo "  UI:      $(NOVNC_URL)"; echo "  VNC:     vnc://127.0.0.1:$(VNC_PORT)"; \
 	  echo "  engine:  tcp://127.0.0.1:$(ENGINE_PORT)"; echo ""
@@ -89,6 +94,13 @@ podman-up: _podman-pod ## Start engine + UI in a pod; UI in browser at :6080
 	$(PODMAN_RUN) -d --pod $(POD) --name $(POD_ENGINE) $(MEDIA_MOUNT) $(TEST_IMAGE) python engine.py
 	$(call wait_for_log,$(POD_ENGINE),READY)
 	@$(MAKE) --no-print-directory _podman-ui-start
+
+podman-start: podman-up ## Same as podman-up: build + run the app in podman (make start, no Node needed)
+
+podman-dev: ## Like podman-start, but the UI hot-reloads on source edits (make dev, no Node needed)
+	@$(MAKE) --no-print-directory podman-up UI_MODE=dev
+	@echo "  dev:     edit src/ — the renderer hot-reloads; main/preload edits restart Electron"
+	@echo "  logs:    make podman-ui-logs    stop: make podman-down"
 
 podman-up-debug: _podman-pod ## Same, engine under debugpy (attach VS Code to :5678)
 	$(PODMAN_RUN) -d --pod $(POD) --name $(POD_ENGINE) $(MEDIA_MOUNT) $(TEST_IMAGE) $(DEBUGPY) engine.py
@@ -120,9 +132,9 @@ podman-screenshot: ## Save a PNG of the UI's virtual display to results/
 podman-ui-shell: ## Shell into the running UI container
 	$(PODMAN) exec -it $(POD_UI) bash
 
-podman-node-check: _podman-ui-image ## Syntax-check main.js with the image's Node (no display)
+podman-node-check: _podman-ui-image ## Type-check + build the Electron app with the image's Node (no display)
 	$(PODMAN) run --rm -v "$(CURDIR)":/app:Z $(NODE_MOUNT) -w /app $(UI_IMAGE) \
-	  sh -ec 'node --version; node --check main.js && echo "main.js OK"; \
+	  sh -ec 'node --version; npm run typecheck && npm run build; \
 	          node -e "require(\"zeromq\"); console.log(\"zeromq native module OK\")"'
 
 podman-npm-install: _podman-ui-image ## npm ci into the mounted node_modules (after package changes)

@@ -43,7 +43,7 @@ PY_SRC := engine.py detection training scripts
 include podman.mk
 include podman-run.mk
 
-.PHONY: help setup venv install install-py install-node start engine \
+.PHONY: help setup venv install install-py install-node start dev build typecheck engine \
         smoke smoke-fast validate-dataset auto-label fp-review \
         train train-custom train-ppe export-trt synthetic-dryrun dinov2-dryrun \
         lint fmt check kill-engine clean clean-runs distclean \
@@ -79,8 +79,30 @@ install-node: ## Install Electron / zeromq deps
 	$(NPM) install
 
 ##@ Run
-start: ## Launch the Electron desktop app (spawns engine.py)
+# start/dev run on the host when npm is installed; otherwise they run the same
+# thing in podman (engine + UI in a pod, UI viewed in the browser via noVNC).
+#   make start RUNTIME=podman   force podman even with Node installed
+#   make start RUNTIME=host     force the host (fails without Node)
+RUNTIME ?= $(if $(shell command -v $(NPM) 2>/dev/null),host,podman)
+
+start: ## Build and launch the app (host npm, or podman if Node is missing)
+ifeq ($(RUNTIME),podman)
+	@echo "npm not found on host (or RUNTIME=podman): running in podman"
+	@$(MAKE) --no-print-directory podman-start
+else
 	$(NPM) start
+endif
+
+dev: ## Launch the app with hot reload (host npm, or podman if Node is missing)
+ifeq ($(RUNTIME),podman)
+	@echo "npm not found on host (or RUNTIME=podman): running in podman"
+	@$(MAKE) --no-print-directory podman-dev
+else
+	$(NPM) run dev
+endif
+
+build: ## Build the Electron app (src/ -> out/)
+	$(NPM) run build
 
 engine: $(PY) ## Run the Python AI engine standalone (ZMQ REP on :5555)
 	$(PY) engine.py
@@ -135,10 +157,13 @@ dinov2-dryrun: $(PY) ## Print the DINOv2 pretraining command
 	$(PY) -m training.pretrain_dinov2 --dry-run
 
 ##@ Code quality
-lint: $(PY) ## Ruff lint + syntax-check JS (installs ruff on demand)
+lint: $(PY) ## Ruff lint + TypeScript type-check (installs ruff on demand)
 	@$(PY) -m ruff --version >/dev/null 2>&1 || $(PIP) install -q ruff
 	$(PY) -m ruff check $(PY_SRC)
-	@command -v node >/dev/null && node --check main.js || echo "node not found; skipped main.js check"
+	@command -v node >/dev/null && $(NPM) run typecheck || echo "node not found; skipped TypeScript check"
+
+typecheck: ## TypeScript type-check (main, preload, renderer)
+	$(NPM) run typecheck
 
 fmt: $(PY) ## Ruff format Python sources
 	@$(PY) -m ruff --version >/dev/null 2>&1 || $(PIP) install -q ruff
@@ -152,5 +177,5 @@ clean: ## Remove Python caches
 clean-runs: ## Remove training/inference outputs (runs/, results/)
 	rm -rf runs results
 
-distclean: clean ## Also remove .venv and node_modules
-	rm -rf $(VENV) node_modules
+distclean: clean ## Also remove .venv, node_modules and the app build (out/)
+	rm -rf $(VENV) node_modules out
