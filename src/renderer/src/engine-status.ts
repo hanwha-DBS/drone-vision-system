@@ -2,7 +2,7 @@ import type { EngineStatus, LoadingSnapshot } from '../../shared/ipc';
 import { api } from './api';
 import { updateAnalyzeButton, stopPolling } from './analysis';
 import { analyzeBtn, deviceBadge, engineStatus, statusLine, stopBtn } from './dom';
-import { bindAttr, bindText, fmtNumber, fmtPercent, getLang, onLangChange, t } from './i18n';
+import { bindAttr, bindText, fmtNumber, fmtPercent, getLang, lazy, onLangChange, t } from './i18n';
 import { maybeProcessNextInQueue } from './modes';
 import { state } from './state';
 import { byId, escapeHtml } from './util';
@@ -38,21 +38,37 @@ function setEngineReady(ready: boolean, response: EngineStatus | null = null): v
 
     if (response) {
         const dev = String(response.device || '—').toUpperCase();
+        const fallback = !!response.device_fallback;
+        const reason = response.device_reason || '';
         // Internal pipeline layers (L1·L4·L5) are not shown on the badge —
         // not meaningful to end users; keep just the device (CPU/GPU).
-        deviceBadge.textContent = `Device · ${dev}`;
-        bindAttr(deviceBadge, 'title', dev === 'CPU' ? 'engine.deviceCpu' : 'engine.deviceGpu');
+        deviceBadge.textContent = fallback ? `Device · ${dev} ⚠` : `Device · ${dev}`;
+        deviceBadge.classList.toggle('warn', fallback);
+        const modeKey = dev === 'CPU' ? 'engine.deviceCpu' : 'engine.deviceGpu';
+        if (reason) {
+            // The reason is engine-generated English (GPU name, CUDA error) — shown as-is.
+            bindAttr(deviceBadge, 'title', 'engine.deviceTitle', { mode: lazy(() => t(modeKey)), reason });
+        } else {
+            bindAttr(deviceBadge, 'title', modeKey);
+        }
+        // A GPU was wanted / present but the engine runs on CPU: make it
+        // visible, not just a tooltip — analysis is much slower and the heavy
+        // layers are off. Callers clear the banner before every status update,
+        // and an error banner set after this one takes precedence.
+        if (fallback) setEngineBanner(t('engine.deviceFallback', { reason: reason || '—' }), 'warn');
     }
 }
 
-function setEngineBanner(message: string | null): void {
+function setEngineBanner(message: string | null, tone: 'error' | 'warn' = 'error'): void {
     const banner = document.getElementById('engineBanner');
     if (!banner) return;
     if (message) {
         byId('engineBannerText').textContent = message;
+        banner.classList.toggle('warn', tone === 'warn');
         banner.classList.add('show');
     } else {
         banner.classList.remove('show');
+        banner.classList.remove('warn');
     }
 }
 

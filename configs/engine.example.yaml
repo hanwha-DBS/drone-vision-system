@@ -1,6 +1,7 @@
 # Engine PC — engine.py. Copy to configs/engine.yaml on the engine PC.
 # Environment overrides: ENGINE_CONFIG (file path), ENGINE_BIND, ENGINE_PORT,
-# ENGINE_AUTH_TOKEN, ENGINE_CURVE_SECRET_KEY ("off" disables encryption).
+# ENGINE_AUTH_TOKEN, ENGINE_CURVE_SECRET_KEY ("off" disables encryption),
+# ENGINE_DEVICE (auto | cuda | cpu).
 # Detection settings (thresholds, models, …) stay in configs/runtime_detector.json
 # and are edited from the app's Settings screen.
 
@@ -26,3 +27,12 @@ storage:
   # save_directory from runtime_detector.json is always included.
   readable_dirs:
     - results
+
+compute:
+  # auto: use the NVIDIA GPU when CUDA works on this PC (driver present and a
+  # GPU self-test passes), otherwise run on CPU. If building the GPU pipeline
+  # fails (e.g. out of GPU memory) the engine also falls back to CPU, and so
+  # it does when the GPU runs out of memory twice in a row while analyzing a
+  # frame (it rebuilds on CPU and stays there until restarted).
+  # cuda / cpu: force one (cuda still falls back to CPU if it can't run).
+  device: auto

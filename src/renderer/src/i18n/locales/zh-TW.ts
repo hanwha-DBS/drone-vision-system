@@ -44,6 +44,8 @@ const zhTW: Messages = {
     'engine.exitedUnexpected': 'AI 引擎意外結束，請重新啟動應用程式。',
     'engine.deviceCpu':     'CPU 模式 — 重量級層（L2 SAHI / L3 VLM）預設停用，可在設定中強制啟用。',
     'engine.deviceGpu':     'GPU（CUDA）模式 — 可使用全部層',
+    'engine.deviceTitle':   '{mode}\n原因：{reason}',
+    'engine.deviceFallback': '未使用 GPU — AI 引擎正在 CPU 上執行（速度較慢，重型層預設關閉）。原因：{reason}',
     // Loading stages — keyed by the engine's stage key.
     'stage.runtime_import':     '載入執行環境',
     'stage.device_probe':       '判定執行裝置',
@@ -272,6 +274,7 @@ const zhTW: Messages = {
     // ---------- Settings modal ----------
     'settings.title':       '偵測 / 分析設定',
     'settings.device':      '執行裝置：{d}',
+    'settings.deviceReason': '執行裝置：{d} — {reason}',
     'settings.gSensitivity': '偵測靈敏度',
     'settings.personScore': '人員最低分數',
     'settings.personScoreDesc': '低於此信賴度的人員偵測會被忽略。調高則誤報↓、漏報↑。',

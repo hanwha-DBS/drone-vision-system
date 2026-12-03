@@ -44,6 +44,8 @@ const es: Messages = {
     'engine.exitedUnexpected': 'El motor de IA se detuvo inesperadamente. Reinicie la aplicación.',
     'engine.deviceCpu':     'Modo CPU: las capas pesadas (L2 SAHI / L3 VLM) están desactivadas por defecto. Puede forzarlas en Ajustes.',
     'engine.deviceGpu':     'Modo GPU (CUDA): todas las capas disponibles',
+    'engine.deviceTitle':   '{mode}\nMotivo: {reason}',
+    'engine.deviceFallback': 'GPU no utilizada: el motor de IA se ejecuta en CPU (más lento, capas pesadas desactivadas por defecto). Motivo: {reason}',
     // Loading stages — keyed by the engine's stage key.
     'stage.runtime_import':     'Cargar entorno',
     'stage.device_probe':       'Detectar dispositivo',
@@ -272,6 +274,7 @@ const es: Messages = {
     // ---------- Settings modal ----------
     'settings.title':       'Ajustes de detección / análisis',
     'settings.device':      'Dispositivo: {d}',
+    'settings.deviceReason': 'Dispositivo: {d} — {reason}',
     'settings.gSensitivity': 'Sensibilidad de detección',
     'settings.personScore': 'Puntuación mínima de persona',
     'settings.personScoreDesc': 'Se ignoran las personas por debajo de esta confianza. Más alto = menos falsas alarmas, más omisiones.',

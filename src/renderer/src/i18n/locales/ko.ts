@@ -44,6 +44,8 @@ const ko: Messages = {
     'engine.exitedUnexpected': 'AI 엔진이 예기치 않게 종료되었습니다. 앱을 재시작해 주세요.',
     'engine.deviceCpu':     'CPU 모드 — 무거운 레이어(L2 SAHI / L3 VLM)는 기본 비활성화됩니다. 설정에서 강제로 켤 수 있습니다.',
     'engine.deviceGpu':     'GPU(CUDA) 모드 — 전체 레이어 사용 가능',
+    'engine.deviceTitle':   '{mode}\n사유: {reason}',
+    'engine.deviceFallback': 'GPU를 사용하지 못해 AI 엔진이 CPU로 실행 중입니다 (속도 저하, 고부하 레이어는 기본 꺼짐). 사유: {reason}',
     // Loading stages — keyed by the engine's stage key.
     'stage.runtime_import':     '런타임 로드',
     'stage.device_probe':       '실행 디바이스 판정',
@@ -272,6 +274,7 @@ const ko: Messages = {
     // ---------- Settings modal ----------
     'settings.title':       '감지 / 분석 설정',
     'settings.device':      '실행 디바이스: {d}',
+    'settings.deviceReason': '실행 디바이스: {d} — {reason}',
     'settings.gSensitivity': '감지 민감도',
     'settings.personScore': '사람 최소 점수',
     'settings.personScoreDesc': '이 신뢰도 미만의 사람 감지는 무시됩니다. 높일수록 오탐↓, 놓침↑.',

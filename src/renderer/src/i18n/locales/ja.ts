@@ -44,6 +44,8 @@ const ja: Messages = {
     'engine.exitedUnexpected': 'AIエンジンが予期せず終了しました。アプリを再起動してください。',
     'engine.deviceCpu':     'CPUモード — 重いレイヤー（L2 SAHI / L3 VLM）は既定で無効です。設定で強制的に有効にできます。',
     'engine.deviceGpu':     'GPU（CUDA）モード — 全レイヤー使用可能',
+    'engine.deviceTitle':   '{mode}\n理由: {reason}',
+    'engine.deviceFallback': 'GPU を使用できないため、AI エンジンは CPU で動作中です（低速・重いレイヤーは既定でオフ）。理由: {reason}',
     // Loading stages — keyed by the engine's stage key.
     'stage.runtime_import':     'ランタイム読み込み',
     'stage.device_probe':       '実行デバイス判定',
@@ -272,6 +274,7 @@ const ja: Messages = {
     // ---------- Settings modal ----------
     'settings.title':       '検出 / 分析設定',
     'settings.device':      '実行デバイス: {d}',
+    'settings.deviceReason': '実行デバイス: {d} — {reason}',
     'settings.gSensitivity': '検出感度',
     'settings.personScore': '人の最小スコア',
     'settings.personScoreDesc': 'この信頼度未満の人検出は無視されます。上げるほど誤検出↓、見逃し↑。',

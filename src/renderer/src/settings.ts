@@ -71,7 +71,13 @@ function fillSettingsForm(s: EngineSettings): void {
     cpuAllowVlm.disabled = !isCpu;
     bindText(byId('cpuForceNote'), isCpu ? 'settings.cpuNoteCpu' : 'settings.cpuNoteGpu');
 
-    bindText(settingsDeviceNote, 'settings.device', { d: String(s.device || '—').toUpperCase() });
+    const dev = String(s.device || '—').toUpperCase();
+    if (s.device_reason) {
+        bindText(settingsDeviceNote, 'settings.deviceReason', { d: dev, reason: s.device_reason });
+    } else {
+        bindText(settingsDeviceNote, 'settings.device', { d: dev });
+    }
+    settingsDeviceNote.classList.toggle('warn-text', !!s.device_fallback);
 }
 
 function gatherSettingsForm(): EngineSettingsUpdate {
@@ -241,6 +247,7 @@ export async function openSettingsModal(): Promise<void> {
             msg: res && res.msg ? res.msg : t('common.noResponse'),
         });
         bindText(settingsDeviceNote, 'settings.device', { d: '—' });
+        settingsDeviceNote.classList.remove('warn-text');
     }
 }
 

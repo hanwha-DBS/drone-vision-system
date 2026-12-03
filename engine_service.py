@@ -52,6 +52,10 @@ DEFAULT_SERVICE_CONFIG: Dict = {
         "max_file_gb": 16,
         "readable_dirs": ["results"],
     },
+    "compute": {
+        # auto = CUDA when this PC passes a GPU self-test, else CPU; cuda / cpu force it.
+        "device": "auto",
+    },
 }
 
 READ_CHUNK_MAX = 8 * 1024 * 1024
@@ -96,6 +100,9 @@ def load_service_config() -> Dict:
     if "ENGINE_CURVE_SECRET_KEY" in env:
         value = env["ENGINE_CURVE_SECRET_KEY"].strip()
         server["curve_secret_key"] = "" if value.lower() == "off" else value
+    if env.get("ENGINE_DEVICE"):
+        cfg["compute"]["device"] = env["ENGINE_DEVICE"]
+    cfg["compute"]["device"] = str(cfg["compute"].get("device") or "auto").strip().lower()
     server["auth_token"] = str(server.get("auth_token") or "")
     server["curve_secret_key"] = str(server.get("curve_secret_key") or "").strip()
     return cfg

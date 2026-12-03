@@ -44,6 +44,8 @@ const zhCN: Messages = {
     'engine.exitedUnexpected': 'AI 引擎意外退出，请重新启动应用。',
     'engine.deviceCpu':     'CPU 模式 — 重量级层（L2 SAHI / L3 VLM）默认禁用，可在设置中强制启用。',
     'engine.deviceGpu':     'GPU（CUDA）模式 — 可使用全部层',
+    'engine.deviceTitle':   '{mode}\n原因：{reason}',
+    'engine.deviceFallback': '未使用 GPU — AI 引擎正在 CPU 上运行（速度较慢，重型层默认关闭）。原因：{reason}',
     // Loading stages — keyed by the engine's stage key.
     'stage.runtime_import':     '加载运行时',
     'stage.device_probe':       '判定运行设备',
@@ -272,6 +274,7 @@ const zhCN: Messages = {
     // ---------- Settings modal ----------
     'settings.title':       '检测 / 分析设置',
     'settings.device':      '运行设备：{d}',
+    'settings.deviceReason': '运行设备：{d} — {reason}',
     'settings.gSensitivity': '检测灵敏度',
     'settings.personScore': '人员最低分数',
     'settings.personScoreDesc': '低于此置信度的人员检测将被忽略。调高则误报↓、漏报↑。',

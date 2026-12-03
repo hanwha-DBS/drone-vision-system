@@ -44,6 +44,10 @@ export interface EngineStatus {
     status: string;
     model_loaded: boolean;
     device?: string;
+    /** Why the engine picked this device (GPU name, or why CUDA was not used). */
+    device_reason?: string | null;
+    /** True when running on CPU although a GPU was requested or present. */
+    device_fallback?: boolean;
     loading?: LoadingSnapshot | null;
     msg?: string;
 }
@@ -122,11 +126,13 @@ export interface EngineSettings {
     cpu_allow_sahi: boolean;
     cpu_allow_vlm: boolean;
     device?: string;
+    device_reason?: string | null;
+    device_fallback?: boolean;
 }
 
 export type EngineSettingsUpdate = Omit<
     EngineSettings,
-    'min_interval_seconds' | 'max_interval_seconds' | 'device'
+    'min_interval_seconds' | 'max_interval_seconds' | 'device' | 'device_reason' | 'device_fallback'
 >;
 
 // ----------------------------------------------------------------- replies ---

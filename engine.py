@@ -15,6 +15,7 @@ All detection logic now lives in the `detection/` package.
 from __future__ import annotations
 
 import base64
+import gc
 import json
 import math
 import os
@@ -179,6 +180,11 @@ def load_runtime_config() -> Dict:
 # that reads it treats None as "not yet known" and falls back to the CPU
 # config section, which is also the safe default for the settings view.
 device: Optional[str] = None
+# Why that device was chosen (GPU name, or the reason CUDA was not usable).
+device_reason: Optional[str] = None
+# True when the engine runs on CPU although a GPU was requested or present
+# (self-test failed, models did not fit, or out of memory during analysis).
+device_fallback = False
 runtime_config = load_runtime_config()
 
 SAMPLING_CONFIG = runtime_config["sampling"]
@@ -200,6 +206,12 @@ SNAPSHOT_FIRST_DELAY = 0.35
 pipeline: Optional[DetectionPipeline] = None
 model_loaded = False
 model_loading = False
+# Serializes pipeline.run() (inference worker, single-image job) against the
+# CPU fallback swapping the pipeline out from under them.
+pipeline_lock = threading.Lock()
+# Background thread rebuilding the pipeline on CPU after a GPU OOM, if any.
+_cpu_switch_lock = threading.Lock()
+_cpu_switch_thread: Optional[threading.Thread] = None
 
 video_lock = threading.Lock()
 session_lock = threading.Lock()
@@ -406,6 +418,29 @@ class LoadingProgress:
         with self._lock:
             self._finished_at = time.time()
 
+    def rewind(self, keys) -> None:
+        """Put stages back to pending so they can be reported again (used when
+        a CUDA pipeline build fails and the loader retries on CPU)."""
+        with self._lock:
+            for key in keys:
+                stage = self._by_key.get(key)
+                if stage is not None:
+                    stage["status"] = "pending"
+                    stage["ms"] = 0
+            if self._running_key in keys:
+                self._running_key = None
+            self._sub_fraction = 0.0
+            self._sub_detail = None
+
+    def restart(self, keys) -> None:
+        """Rewind `keys` and reopen a finished load (used when a running
+        engine rebuilds its pipeline on CPU after a GPU out-of-memory)."""
+        self.rewind(keys)
+        with self._lock:
+            self._started_at = time.time()
+            self._finished_at = None
+            self._error = None
+
     # -- reader side (ZMQ thread) ------------------------------------------
     def snapshot(self) -> Dict:
         with self._lock:
@@ -504,21 +539,60 @@ def _install_hf_download_hook(progress: LoadingProgress) -> None:
         print(f"[AI Engine] hf progress hook unavailable: {exc}", flush=True)
 
 
-def load_pipeline() -> None:
-    global pipeline, model_loaded, model_loading, device
+def _build_and_warm(dev: str) -> "DetectionPipeline":
+    from detection import build_pipeline  # noqa: PLC0415
+
+    built = build_pipeline(runtime_config, dev, progress=loading_progress)
+    print(f"[AI Engine] primary: {built.primary_model_path}", flush=True)
+    print(f"[AI Engine] secondary: {built.secondary_model_path}", flush=True)
+    print("[AI Engine] warming up heavy layers...", flush=True)
+    built.warmup()
+    return built
+
+
+def _exc_summary(exc: BaseException) -> str:
+    """First line of an exception message (CUDA errors run to many lines)."""
+    text = str(exc).strip()
+    return text.splitlines()[0] if text else type(exc).__name__
+
+
+def _is_cuda_oom(exc: BaseException) -> bool:
+    torch = sys.modules.get("torch")
+    oom_type = getattr(getattr(torch, "cuda", None), "OutOfMemoryError", None) if torch else None
+    if oom_type is not None and isinstance(exc, oom_type):
+        return True
+    # Older torch raises a plain RuntimeError; cuDNN/cuBLAS report their own.
+    text = str(exc).lower()
+    return "out of memory" in text and ("cuda" in text or "cudnn" in text or "cublas" in text)
+
+
+def _empty_cuda_cache() -> None:
+    torch = sys.modules.get("torch")
+    if torch is None:
+        return
+    try:
+        torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+
+def load_pipeline(device_preference: str = "auto") -> None:
+    global pipeline, model_loaded, model_loading, device, device_reason, device_fallback
     try:
         model_loading = True
 
         # --- stage 1: heavy runtime import (deferred from module import) ---
         loading_progress.begin("runtime_import")
         import torch  # noqa: PLC0415 — deliberately deferred, see module header
-        from detection import build_pipeline  # noqa: PLC0415
+        from detection.device import select_device  # noqa: PLC0415
 
         loading_progress.done("runtime_import")
 
         # --- stage 2: device probe ---
         loading_progress.begin("device_probe")
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        device, device_reason, device_fallback = select_device(torch, device_preference)
+        if device_fallback:
+            print(f"[AI Engine WARN] device: GPU not usable, using CPU — {device_reason}", flush=True)
         if device == "cuda" and runtime_config.get("cudnn_benchmark", True):
             try:
                 torch.backends.cudnn.benchmark = True
@@ -539,17 +613,30 @@ def load_pipeline() -> None:
             ]
             _install_hf_download_hook(loading_progress)
         loading_progress.done("device_probe", device.upper())
-        print(f"[AI Engine] device: {device}", flush=True)
+        print(f"[AI Engine] device: {device} ({device_reason})", flush=True)
         print(f"[AI Engine] profile: {runtime_config.get('profile_name')}", flush=True)
 
-        # --- stages 3-5: detectors (reported from inside build_pipeline) ---
-        pipeline = build_pipeline(runtime_config, device, progress=loading_progress)
-        print(f"[AI Engine] primary: {pipeline.primary_model_path}", flush=True)
-        print(f"[AI Engine] secondary: {pipeline.secondary_model_path}", flush=True)
-
-        # --- stage 6: VLM (reported from inside warmup) ---
-        print("[AI Engine] warming up heavy layers...", flush=True)
-        pipeline.warmup()
+        # --- stages 3-6: detectors + VLM (reported from inside the pipeline) ---
+        try:
+            pipeline = _build_and_warm(device)
+        except Exception as exc:
+            if device != "cuda":
+                raise
+            # The GPU passed the probe but the real models did not fit / load
+            # (out of GPU memory, missing kernel for one op, …). Retry on CPU
+            # rather than leaving the engine unusable.
+            print(f"[AI Engine WARN] GPU pipeline failed, falling back to CPU: {exc}", flush=True)
+            traceback.print_exc()
+            _empty_cuda_cache()
+            device = "cpu"
+            device_fallback = True
+            device_reason = f"GPU pipeline failed ({_exc_summary(exc)}), using CPU"
+            set_video_state(device=device)
+            loading_progress.downloads_pending = []
+            loading_progress.rewind([key for key, *_ in LOADING_STAGE_SPECS[1:]])
+            loading_progress.begin("device_probe")
+            loading_progress.done("device_probe", "CPU (GPU fallback)")
+            pipeline = _build_and_warm(device)
 
         model_loaded = True
         loading_progress.finish()
@@ -562,6 +649,113 @@ def load_pipeline() -> None:
         traceback.print_exc()
     finally:
         model_loading = False
+
+
+# ===========================================================================
+# GPU out-of-memory during analysis -> CPU
+# ===========================================================================
+# A GPU can pass the startup self-test and load every model, then still run
+# out of memory on a real frame (SAHI tiles, a large VLM batch, another
+# program taking VRAM). run_pipeline() frees the CUDA cache and retries the
+# frame once; if that also runs out of memory the engine rebuilds its pipeline
+# on CPU in a background thread and stays on CPU until restarted.
+
+class PipelineSwitchingToCpu(RuntimeError):
+    """The GPU ran out of memory and the pipeline is being rebuilt on CPU.
+    Retry the frame once the rebuild finishes (see wait_for_cpu_switch)."""
+
+
+def _rebuild_on_cpu(reason: str) -> None:
+    global pipeline, model_loaded, model_loading, device, device_reason, device_fallback
+    model_loading = True
+    try:
+        with pipeline_lock:
+            old = pipeline
+            profile = getattr(old, "_active_profile", None)
+            pipeline = None
+            model_loaded = False
+            device = "cpu"
+            device_fallback = True
+            device_reason = reason
+        set_video_state(device=device)
+        print(f"[AI Engine WARN] {reason} — rebuilding the pipeline on CPU", flush=True)
+
+        # Let the GPU models go before loading the CPU ones.
+        del old
+        gc.collect()
+        _empty_cuda_cache()
+
+        loading_progress.downloads_pending = []
+        loading_progress.restart([key for key, *_ in LOADING_STAGE_SPECS[1:]])
+        loading_progress.begin("device_probe")
+        loading_progress.done("device_probe", "CPU (GPU out of memory)")
+
+        built = _build_and_warm("cpu")
+        built.set_active_profile(profile)
+        with pipeline_lock:
+            pipeline = built
+            model_loaded = True
+        loading_progress.finish()
+        print("[AI Engine] pipeline ready on CPU", flush=True)
+    except Exception as exc:
+        loading_progress.set_error(f"CPU fallback failed: {exc}")
+        print(f"[AI Engine ERR] CPU fallback failed: {exc}", flush=True)
+        traceback.print_exc()
+    finally:
+        model_loading = False
+
+
+def request_cpu_fallback(reason: str) -> None:
+    """Start the CPU rebuild unless one is already running or done."""
+    global _cpu_switch_thread
+    with _cpu_switch_lock:
+        if _cpu_switch_thread is not None:
+            return
+        _cpu_switch_thread = threading.Thread(target=_rebuild_on_cpu, args=(reason,), daemon=True)
+        _cpu_switch_thread.start()
+
+
+def wait_for_cpu_switch(stop_event: Optional[threading.Event] = None) -> bool:
+    """Block until the CPU rebuild ends. False if it failed or `stop_event`
+    was set while waiting."""
+    thread = _cpu_switch_thread
+    while thread is not None and thread.is_alive():
+        if stop_event is not None and stop_event.is_set():
+            return False
+        thread.join(0.2)
+    return model_loaded and pipeline is not None
+
+
+def run_pipeline(frame, frame_index: int, interval_seconds: int, prepare=None) -> PipelineResult:
+    """pipeline.run() with GPU out-of-memory handling.
+
+    `prepare(pipeline)` runs first under the same lock (the image job uses it
+    to reset the tracker and pick a profile). Raises PipelineSwitchingToCpu
+    when the frame could not run because the engine is moving to CPU.
+    """
+    with pipeline_lock:
+        current = pipeline
+        if current is None or not model_loaded:
+            if _cpu_switch_thread is not None and _cpu_switch_thread.is_alive():
+                raise PipelineSwitchingToCpu("pipeline is being rebuilt on CPU")
+            raise RuntimeError("pipeline not ready")
+        if prepare is not None:
+            prepare(current)
+        try:
+            return current.run(frame, frame_index, interval_seconds)
+        except Exception as exc:
+            if device != "cuda" or not _is_cuda_oom(exc):
+                raise
+            print(f"[AI Engine WARN] GPU out of memory, freeing cache and retrying: {_exc_summary(exc)}", flush=True)
+        _empty_cuda_cache()
+        try:
+            return current.run(frame, frame_index, interval_seconds)
+        except Exception as exc:
+            if not _is_cuda_oom(exc):
+                raise
+            oom = exc
+    request_cpu_fallback(f"GPU out of memory during analysis ({_exc_summary(oom)}), switched to CPU")
+    raise PipelineSwitchingToCpu("GPU out of memory, switching to CPU")
 
 
 def encode_image_base64(frame) -> Optional[str]:
@@ -1218,15 +1412,34 @@ def inference_worker(session: VideoAnalysisSession) -> None:
                 f"interval={session.interval_seconds}s",
                 flush=True,
             )
-            set_video_state(analysis_in_flight=True)
-            t_start = time.perf_counter()
-            pipeline_result: PipelineResult = pipeline.run(
-                snapshot["frame"],
-                snapshot["frame_index"],
-                session.interval_seconds,
-            )
+            pipeline_result: Optional[PipelineResult] = None
+            while pipeline_result is None:
+                set_video_state(analysis_in_flight=True)
+                t_start = time.perf_counter()
+                try:
+                    pipeline_result = run_pipeline(
+                        snapshot["frame"],
+                        snapshot["frame_index"],
+                        session.interval_seconds,
+                    )
+                except PipelineSwitchingToCpu:
+                    # GPU ran out of memory: keep this frame and analyze it
+                    # again once the CPU pipeline is up.
+                    print(
+                        f"[Pipeline] frame={snapshot['frame_index']} waiting for the CPU fallback",
+                        flush=True,
+                    )
+                    set_video_state(analysis_in_flight=False)
+                    if not wait_for_cpu_switch(session.stop_event):
+                        if session.stop_event.is_set():
+                            return
+                        raise RuntimeError(
+                            "GPU ran out of memory and the CPU fallback failed: "
+                            f"{loading_progress.snapshot().get('error') or 'unknown error'}"
+                        )
+                finally:
+                    set_video_state(analysis_in_flight=False)
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-            set_video_state(analysis_in_flight=False)
 
             if session.inference_started_at is None:
                 session.inference_started_at = time.perf_counter()
@@ -1554,9 +1767,17 @@ def analyze_image_job(image_path: str, analysis_profile: Optional[str] = None) -
 
     # Fresh tracker state; profile decides the layer plan (large interval keeps
     # the legacy path on the full stack when no profile is given).
-    pipeline.reset_session()
-    pipeline.set_active_profile(analysis_profile)
-    result = pipeline.run(frame, 0, 999)
+    def prepare(p: "DetectionPipeline") -> None:
+        p.reset_session()
+        p.set_active_profile(analysis_profile)
+
+    try:
+        result = run_pipeline(frame, 0, 999, prepare=prepare)
+    except PipelineSwitchingToCpu:
+        return {
+            "status": "error",
+            "msg": "GPU out of memory — the engine is switching to CPU. Try again when it is ready.",
+        }
     detections = result.raw_detections
     has_person, has_vehicle, risk_level, risk_summary = infer_risk(detections)
     annotated_b64 = encode_image_base64(draw_detections(frame, detections))
@@ -1633,6 +1854,8 @@ def get_current_settings() -> Dict:
     sampling = runtime_config.get("sampling", {})
     return {
         "device": device,
+        "device_reason": device_reason,
+        "device_fallback": device_fallback,
         "person_min_score": float(cms.get("person", 0.12)),
         "vehicle_min_score": float(cms.get("vehicle", 0.10)),
         "model_confidence": float(dev.get("confidence_threshold", 0.08)),
@@ -1802,7 +2025,10 @@ def main() -> None:
         print(f"[AI Engine] CurveZMQ public key (desktop.yaml engine.server_public_key): {public_key}", flush=True)
     engine_service.warn_if_exposed(server_cfg)
     print("[AI Engine] READY", flush=True)
-    threading.Thread(target=load_pipeline, daemon=True).start()
+    device_pref = service_cfg["compute"]["device"]
+    if device_pref != "auto":
+        print(f"[AI Engine] device preference: {device_pref}", flush=True)
+    threading.Thread(target=load_pipeline, args=(device_pref,), daemon=True).start()
 
     while True:
         try:
@@ -1825,6 +2051,8 @@ def main() -> None:
                     "model_loading": model_loading,
                     "loading": loading_progress.snapshot(),
                     "device": device,
+                    "device_reason": device_reason,
+                    "device_fallback": device_fallback,
                     "model_path": pipeline.primary_model_path if pipeline else None,
                     "secondary_model_path": pipeline.secondary_model_path if pipeline else None,
                     "profile_name": runtime_config.get("profile_name"),

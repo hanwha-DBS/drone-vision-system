@@ -217,6 +217,7 @@ body {
 
 .led-pill.ready { color: var(--on-safe); border-color: rgba(63, 179, 127, 0.45); background: rgba(63, 179, 127, 0.12); }
 .led-pill.error { color: var(--on-danger); border-color: rgba(255, 90, 95, 0.45); background: rgba(255, 90, 95, 0.12); }
+.led-pill.warn { color: var(--on-warn); border-color: rgba(255, 159, 69, 0.45); background: rgba(255, 159, 69, 0.14); }
 
 .risk-badge {
     font-weight: 800;
@@ -1322,6 +1323,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     font-size: 12px;
     word-break: break-all;
 }
+.modal-caption.warn-text { color: var(--on-warn); }
 
 /* ============ Settings ============ */
 .settings-btn {
@@ -1756,6 +1758,16 @@ input:focus-visible, [tabindex]:focus-visible {
     width: 8px; height: 8px; border-radius: 50%;
     background: var(--danger); flex: none;
     box-shadow: 0 0 0 4px rgba(255, 90, 95, 0.18);
+}
+/* Degraded but working (e.g. GPU fallback to CPU) — warning, not error. */
+.engine-banner.warn {
+    background: rgba(255, 159, 69, 0.14);
+    border-color: rgba(255, 159, 69, 0.45);
+    color: var(--on-warn);
+}
+.engine-banner.warn .dot {
+    background: var(--warn);
+    box-shadow: 0 0 0 4px rgba(255, 159, 69, 0.18);
 }
 
 /* Engine-preparation progress bar (shown while the model loads, ~20s). */

@@ -44,6 +44,8 @@ const en = {
     'engine.exitedUnexpected': 'The AI engine stopped unexpectedly. Please restart the app.',
     'engine.deviceCpu':     'CPU mode — heavy layers (L2 SAHI / L3 VLM) are off by default. You can force them on in Settings.',
     'engine.deviceGpu':     'GPU (CUDA) mode — all layers available',
+    'engine.deviceTitle':   '{mode}\nReason: {reason}',
+    'engine.deviceFallback': 'GPU not used — the AI engine is running on CPU (slower, heavy layers off by default). Reason: {reason}',
     // Loading stages — keyed by the engine's stage key.
     'stage.runtime_import':     'Load runtime',
     'stage.device_probe':       'Detect compute device',
@@ -272,6 +274,7 @@ const en = {
     // ---------- Settings modal ----------
     'settings.title':       'Detection / analysis settings',
     'settings.device':      'Compute device: {d}',
+    'settings.deviceReason': 'Compute device: {d} — {reason}',
     'settings.gSensitivity': 'Detection sensitivity',
     'settings.personScore': 'Person minimum score',
     'settings.personScoreDesc': 'Person detections below this confidence are ignored. Higher = fewer false alarms, more misses.',
