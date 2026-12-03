@@ -1,0 +1,5 @@
+# Images only need dependency manifests; the repo is bind-mounted at run time.
+*
+!requirements-python.txt
+!package.json
+!package-lock.json

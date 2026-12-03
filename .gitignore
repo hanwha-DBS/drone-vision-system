@@ -207,3 +207,9 @@ desktop.ini
 # Local working copies / backups (do not push)
 /DroneVisionSystem/
 /drone-vision-system/
+
+*.pt
+# podman bind-mounted node_modules (NODE_MODULES=path)
+.podman/
+
+node_modules/
