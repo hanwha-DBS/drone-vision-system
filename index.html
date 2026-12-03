@@ -1348,6 +1348,34 @@
         .settings-btn svg { transition: transform 0.4s ease; }
         .settings-btn:hover svg { transform: rotate(60deg); }
 
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 8px;
+            padding: 0 6px 0 12px;
+            border-radius: 999px;
+            color: var(--text-2);
+            background: var(--bg-soft);
+            border: 1px solid var(--border-soft);
+            transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .lang-switch:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-softer); }
+        .lang-switch select {
+            appearance: none;
+            -webkit-appearance: none;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 8px 8px 0;
+            cursor: pointer;
+            outline: none;
+        }
+        .lang-switch select option { color: #111; }
+
         .modal-card.settings-card { width: min(620px, 100%); }
 
         .modal-body {
@@ -1548,7 +1576,7 @@
             animation: shimmer 1.4s ease-in-out infinite;
         }
         .image-pair.is-waiting .image-cell::after {
-            content: '스냅샷 대기 중…';
+            content: attr(data-wait-label);
             position: absolute;
             inset: 0;
             display: grid;
@@ -1855,9 +1883,13 @@
                 </div>
             </div>
 
-            <button id="settingsBtn" class="settings-btn" title="감지/분석 설정" style="margin-left:auto;">
+            <label class="lang-switch" style="margin-left:auto;" data-i18n-title="common.language" title="언어">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <select id="langSelect" aria-label="Language"></select>
+            </label>
+            <button id="settingsBtn" class="settings-btn" data-i18n-title="settings.title" title="감지/분석 설정">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                설정
+                <span data-i18n="common.settings">설정</span>
             </button>
         </header>
 
@@ -1867,15 +1899,15 @@
                 <div class="nav-group-label">Operations</div>
                 <button class="nav-item active" data-view="dashboard">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-                    대시보드
+                    <span data-i18n="nav.dashboard">대시보드</span>
                 </button>
                 <button class="nav-item" data-view="live">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/></svg>
-                    실시간 관제
+                    <span data-i18n="nav.live">실시간 관제</span>
                 </button>
                 <button class="nav-item" data-view="events">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>
-                    이벤트 아카이브
+                    <span data-i18n="nav.events">이벤트 아카이브</span>
                     <span class="nav-tag" id="navEventsCount">0</span>
                 </button>
             </div>
@@ -1884,7 +1916,7 @@
                 <div class="nav-group-label">System</div>
                 <button class="nav-item" data-action="settings">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    설정
+                    <span data-i18n="common.settings">설정</span>
                 </button>
             </div>
 
@@ -1895,11 +1927,11 @@
         <main class="content">
             <div id="engineBanner" class="engine-banner">
                 <span class="dot"></span>
-                <span id="engineBannerText">AI 엔진 연결에 문제가 발생했습니다.</span>
+                <span id="engineBannerText" data-i18n="engine.bannerDefault">AI 엔진 연결에 문제가 발생했습니다.</span>
             </div>
             <div id="enginePrep" class="engine-prep">
                 <div class="engine-prep-head">
-                    <span class="label"><span class="spinner"></span><span id="enginePrepText">AI 엔진을 준비하고 있습니다…</span></span>
+                    <span class="label"><span class="spinner"></span><span id="enginePrepText" data-i18n="engine.preparing">AI 엔진을 준비하고 있습니다…</span></span>
                     <span class="pct" id="enginePrepPct">0%</span>
                 </div>
                 <div class="engine-prep-track"><div class="engine-prep-fill" id="enginePrepFill"></div></div>
@@ -1923,39 +1955,39 @@
             <div class="view active" data-view-panel="dashboard">
                 <section class="dash-hero">
                     <div class="dash-hero-main card">
-                        <div class="dash-hero-eyebrow">현재 현장 위험도</div>
+                        <div class="dash-hero-eyebrow" data-i18n="dash.riskEyebrow">현재 현장 위험도</div>
                         <div class="dash-risk-big risk-clear" data-mirror-risk="riskBadge">CLEAR</div>
                         <div class="dash-hero-sub" data-mirror="missionState">대기 중</div>
                     </div>
                     <div class="dash-hero-side card">
-                        <div class="dash-line"><span>AI 엔진</span><b data-mirror="engineStatus">Engine</b></div>
-                        <div class="dash-line"><span>실행 디바이스</span><b data-mirror="deviceBadge">Device · —</b></div>
-                        <div class="dash-line"><span>분석 프로필</span><b data-mirror="profileMeta">balanced</b></div>
-                        <div class="dash-line"><span>선택 영상</span><b data-mirror="selectedVideo">없음</b></div>
+                        <div class="dash-line"><span data-i18n="dash.engine">AI 엔진</span><b data-mirror="engineStatus">Engine</b></div>
+                        <div class="dash-line"><span data-i18n="dash.device">실행 디바이스</span><b data-mirror="deviceBadge">Device · —</b></div>
+                        <div class="dash-line"><span data-i18n="dash.profile">분석 프로필</span><b data-mirror="profileMeta">balanced</b></div>
+                        <div class="dash-line"><span data-i18n="dash.selectedVideo">선택 영상</span><b data-mirror="selectedVideo">없음</b></div>
                     </div>
                 </section>
 
                 <section class="dash-kpis">
-                    <div class="kpi-card accent"><div class="kpi-label">현재 사람</div><div class="kpi-value" data-mirror="currentPersons">0</div><div class="kpi-foot">PERSON · live</div></div>
-                    <div class="kpi-card warn"><div class="kpi-label">현재 차량</div><div class="kpi-value" data-mirror="currentVehicles">0</div><div class="kpi-foot">VEHICLE · live</div></div>
-                    <div class="kpi-card"><div class="kpi-label">저장 이벤트</div><div class="kpi-value" data-mirror="eventCount">0</div><div class="kpi-foot">SAVED</div></div>
-                    <div class="kpi-card"><div class="kpi-label">분석 완료</div><div class="kpi-value small" data-mirror="analysisCount">0</div><div class="kpi-foot">ANALYZED</div></div>
-                    <div class="kpi-card"><div class="kpi-label">원본 FPS</div><div class="kpi-value small" data-mirror="streamFps">0.0</div><div class="kpi-foot">STREAM</div></div>
-                    <div class="kpi-card"><div class="kpi-label">추론 FPS</div><div class="kpi-value small" data-mirror="inferenceFps">0.0</div><div class="kpi-foot">INFERENCE</div></div>
+                    <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpi.persons">현재 사람</div><div class="kpi-value" data-mirror="currentPersons">0</div><div class="kpi-foot">PERSON · live</div></div>
+                    <div class="kpi-card warn"><div class="kpi-label" data-i18n="kpi.vehicles">현재 차량</div><div class="kpi-value" data-mirror="currentVehicles">0</div><div class="kpi-foot">VEHICLE · live</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.savedEvents">저장 이벤트</div><div class="kpi-value" data-mirror="eventCount">0</div><div class="kpi-foot">SAVED</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.analyzed">분석 완료</div><div class="kpi-value small" data-mirror="analysisCount">0</div><div class="kpi-foot">ANALYZED</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.streamFps">원본 FPS</div><div class="kpi-value small" data-mirror="streamFps">0.0</div><div class="kpi-foot">STREAM</div></div>
+                    <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.inferFps">추론 FPS</div><div class="kpi-value small" data-mirror="inferenceFps">0.0</div><div class="kpi-foot">INFERENCE</div></div>
                 </section>
 
                 <section class="card dash-actions">
                     <div>
-                        <div class="card-title">빠른 실행</div>
-                        <div class="card-sub">실시간 관제 화면으로 이동하거나 저장된 이벤트를 확인하세요.</div>
+                        <div class="card-title" data-i18n="dash.quick">빠른 실행</div>
+                        <div class="card-sub" data-i18n="dash.quickSub">실시간 관제 화면으로 이동하거나 저장된 이벤트를 확인하세요.</div>
                     </div>
                     <div class="dash-actions-btns">
                         <button class="btn-primary" data-goto-view="live">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                            실시간 관제 시작
+                            <span data-i18n="dash.startLive">실시간 관제 시작</span>
                         </button>
-                        <button class="btn-ghost" data-goto-view="events">이벤트 아카이브</button>
-                        <button class="btn-ghost" data-action="settings">감지 설정</button>
+                        <button class="btn-ghost" data-goto-view="events" data-i18n="nav.events">이벤트 아카이브</button>
+                        <button class="btn-ghost" data-action="settings" data-i18n="dash.detectSettings">감지 설정</button>
                     </div>
                 </section>
             </div>
@@ -1969,31 +2001,31 @@
                         <div class="mission-row">
                             <div id="missionState" class="mission-state idle"><span class="led"></span>대기 중</div>
                             <div id="streamInfo" class="tag" style="display:none">stream idle</div>
-                            <div id="runModeTag" class="tag">수동 모드</div>
+                            <div id="runModeTag" class="tag" data-i18n="modeTag.manual">수동 모드</div>
                             <div id="engineStatus" class="led-pill"><span class="led"></span>Engine</div>
                             <div id="deviceBadge" class="led-pill" style="display:none">Device · —</div>
                             <div id="riskBadge" class="led-pill risk-badge risk-clear" style="display:none">CLEAR</div>
                         </div>
                         <div class="mission-meta">
-                            <span>선택 영상<b id="selectedVideo">없음</b></span>
-                            <span>샘플링<b id="samplingMeta">3초</b></span>
-                            <span>프로필<b id="profileMeta">balanced</b></span>
+                            <span><span data-i18n="dash.selectedVideo">선택 영상</span><b id="selectedVideo" data-i18n="common.none">없음</b></span>
+                            <span><span data-i18n="meta.sampling">샘플링</span><b id="samplingMeta">3초</b></span>
+                            <span><span data-i18n="meta.profile">프로필</span><b id="profileMeta">balanced</b></span>
                         </div>
                     </div>
                     <div class="mission-controls">
-                        <div class="mode-toggle" id="modeToggle" title="사진: 단일 이미지 분석 / 수동: 직접 선택 / 자동: 폴더 감시 / 스트림: 스트리밍 주소 분석">
-                            <button class="mode-opt" data-mode="photo">사진 분석</button>
-                            <button class="mode-opt active" data-mode="manual">수동</button>
-                            <button class="mode-opt" data-mode="auto">자동</button>
-                            <button class="mode-opt" data-mode="stream">스트림</button>
+                        <div class="mode-toggle" id="modeToggle" data-i18n-title="mode.tooltip" title="사진: 단일 이미지 분석 / 수동: 직접 선택 / 자동: 폴더 감시 / 스트림: 스트리밍 주소 분석">
+                            <button class="mode-opt" data-mode="photo" data-i18n="mode.photo">사진 분석</button>
+                            <button class="mode-opt active" data-mode="manual" data-i18n="mode.manual">수동</button>
+                            <button class="mode-opt" data-mode="auto" data-i18n="mode.auto">자동</button>
+                            <button class="mode-opt" data-mode="stream" data-i18n="mode.stream">스트림</button>
                         </div>
                         <div class="ctl-group">
-                            <label for="intervalRange">분석 간격</label>
+                            <label for="intervalRange" data-i18n="ctl.interval">분석 간격</label>
                             <input type="range" id="intervalRange" min="1" max="10" value="3" />
                             <span class="ctl-value" id="intervalValue">3s</span>
                         </div>
                         <div class="ctl-group">
-                            <label for="profileSelect">프로필</label>
+                            <label for="profileSelect" data-i18n="meta.profile">프로필</label>
                             <select id="profileSelect">
                                 <option value="fast">fast</option>
                                 <option value="balanced" selected>balanced</option>
@@ -2002,68 +2034,68 @@
                         </div>
                         <button id="analyzeBtn" class="btn-primary" disabled>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                            드론 영상 선택 후 분석 시작
+                            <span data-i18n="btn.analyze">드론 영상 선택 후 분석 시작</span>
                         </button>
                         <button id="stopBtn" class="btn-danger" disabled>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
-                            분석 중지
+                            <span data-i18n="btn.stop">분석 중지</span>
                         </button>
                     </div>
                 </div>
                 <div class="watch-row" id="watchRow">
                     <span class="watch-status-dot" id="watchStatusDot"></span>
-                    <span style="font-weight: 600;">감시 폴더</span>
-                    <span class="watch-folder-path empty" id="watchFolderPath">선택되지 않음</span>
+                    <span style="font-weight: 600;" data-i18n="watch.folder">감시 폴더</span>
+                    <span class="watch-folder-path empty" id="watchFolderPath" data-i18n="watch.notSelected">선택되지 않음</span>
                     <button id="selectFolderBtn" class="btn-ghost">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                        찾아보기
+                        <span data-i18n="watch.browse">찾아보기</span>
                     </button>
                     <span class="queue-badge" id="queueBadge">대기열 0</span>
                     <span class="watch-last" id="lastDetected">최근 감지: —</span>
                 </div>
                 <div class="watch-row" id="streamRow">
                     <span class="watch-status-dot" id="streamStatusDot"></span>
-                    <span style="font-weight: 600;">스트림 주소</span>
+                    <span style="font-weight: 600;" data-i18n="stream.url">스트림 주소</span>
                     <input type="text" id="streamUrlInput" class="stream-url-input" spellcheck="false"
-                           placeholder="rtsp://… 또는 http://… 스트리밍 주소를 입력하세요" />
-                    <span class="watch-last" id="streamHint">시작을 누르면 실시간 드론 영상에 스트리밍되며 분석이 시작됩니다.</span>
+                           data-i18n-placeholder="stream.placeholder" placeholder="rtsp://… 또는 http://… 스트리밍 주소를 입력하세요" />
+                    <span class="watch-last" id="streamHint" data-i18n="stream.hint">시작을 누르면 실시간 드론 영상에 스트리밍되며 분석이 시작됩니다.</span>
                 </div>
             </section>
 
             <!-- KPI Strip -->
             <section class="kpi-strip">
                 <div class="kpi-card accent">
-                    <div class="kpi-label">현재 사람</div>
+                    <div class="kpi-label" data-i18n="kpi.persons">현재 사람</div>
                     <div class="kpi-value" id="currentPersons">0</div>
                     <div class="kpi-foot">PERSON · live</div>
                 </div>
                 <div class="kpi-card warn">
-                    <div class="kpi-label">현재 차량</div>
+                    <div class="kpi-label" data-i18n="kpi.vehicles">현재 차량</div>
                     <div class="kpi-value" id="currentVehicles">0</div>
                     <div class="kpi-foot">VEHICLE · live</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">이벤트</div>
+                    <div class="kpi-label" data-i18n="kpi.events">이벤트</div>
                     <div class="kpi-value" id="eventCount">0</div>
                     <div class="kpi-foot">SAVED</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">스냅샷</div>
+                    <div class="kpi-label" data-i18n="kpi.snapshots">스냅샷</div>
                     <div class="kpi-value small" id="snapshotCount">0</div>
                     <div class="kpi-foot">SAMPLES</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">분석 완료</div>
+                    <div class="kpi-label" data-i18n="kpi.analyzed">분석 완료</div>
                     <div class="kpi-value small" id="analysisCount">0</div>
                     <div class="kpi-foot">ANALYZED</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">원본 FPS</div>
+                    <div class="kpi-label" data-i18n="kpi.streamFps">원본 FPS</div>
                     <div class="kpi-value small" id="streamFps">0.0</div>
                     <div class="kpi-foot">STREAM</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">추론 FPS</div>
+                    <div class="kpi-label" data-i18n="kpi.inferFps">추론 FPS</div>
                     <div class="kpi-value small" id="inferenceFps">0.0</div>
                     <div class="kpi-foot">INFERENCE</div>
                 </div>
@@ -2078,9 +2110,9 @@
                             <div>
                                 <div class="card-title">
                                     <span id="recDot" class="rec-dot idle"></span>
-                                    실시간 드론 영상
+                                    <span data-i18n="live.title">실시간 드론 영상</span>
                                 </div>
-                                <div class="card-sub" id="statusLine">Python 엔진과 모델을 준비하고 있습니다.</div>
+                                <div class="card-sub" id="statusLine" data-i18n="live.preparing">Python 엔진과 모델을 준비하고 있습니다.</div>
                             </div>
                             <div class="card-tags">
                                 <span class="tag" id="frameTag">frame · 0 / 0</span>
@@ -2088,7 +2120,7 @@
                         </div>
                         <div class="viewer-stage">
                             <video id="liveVideo" muted playsinline preload="auto"></video>
-                            <img id="liveStreamImg" alt="실시간 스트림" style="display: none;" />
+                            <img id="liveStreamImg" data-i18n-alt="live.streamAlt" alt="실시간 스트림" style="display: none;" />
                             <div class="hud-corner-tl"></div>
                             <div class="hud-corner-tr"></div>
                             <div class="hud-corner-bl"></div>
@@ -2105,38 +2137,38 @@
                             </div>
                         </div>
                         <div class="progress-row">
-                            <button id="pauseBtn" class="pause-btn" disabled title="일시정지 / 재개">
+                            <button id="pauseBtn" class="pause-btn" disabled data-i18n-title="live.pauseTitle" title="일시정지 / 재개">
                                 <svg class="ic-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
                                 <svg class="ic-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><polygon points="7 4 19 12 7 20 7 4"/></svg>
                             </button>
-                            <button id="captureBtn" class="pause-btn" disabled title="현재 프레임 캡처 후 분석 (일시정지 중)">
+                            <button id="captureBtn" class="pause-btn" disabled data-i18n-title="live.captureTitle" title="현재 프레임 캡처 후 분석 (일시정지 중)">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                             </button>
-                            <div class="progress-label" id="progressText">대기 중</div>
-                            <div class="progress-bar" id="progressBar" title="클릭하거나 드래그해 분석 위치를 이동합니다">
+                            <div class="progress-label" id="progressText" data-i18n="mission.idle">대기 중</div>
+                            <div class="progress-bar" id="progressBar" data-i18n-title="live.seekTitle" title="클릭하거나 드래그해 분석 위치를 이동합니다">
                                 <div id="progressFill" class="progress-fill"></div>
                                 <div id="progressKnob" class="progress-knob"></div>
                             </div>
                             <div class="progress-percent" id="progressPercent">0%</div>
                         </div>
-                        <div class="status-line" id="riskSummary">현재 감지된 사람이나 차량이 없습니다.</div>
+                        <div class="status-line" id="riskSummary" data-i18n="risk.summary.clear">현재 감지된 사람이나 차량이 없습니다.</div>
                     </div>
 
                     <div class="card geo-result-card" id="geoResultCard">
                         <div class="card-head">
                             <div>
-                                <div class="card-title">탐지 위치 좌표</div>
-                                <div class="card-sub">탐지된 사람·차량의 추정 지리좌표</div>
+                                <div class="card-title" data-i18n="geo.title">탐지 위치 좌표</div>
+                                <div class="card-sub" data-i18n="geo.sub">탐지된 사람·차량의 추정 지리좌표</div>
                             </div>
-                            <span class="badge-est">추정</span>
+                            <span class="badge-est" data-i18n="geo.est">추정</span>
                         </div>
                         <div class="geo-table-wrap">
                             <table class="geo-table">
                                 <thead>
-                                    <tr><th>#</th><th>종류</th><th>신뢰도</th><th>위도</th><th>경도</th><th>고도(m)</th></tr>
+                                    <tr><th>#</th><th data-i18n="geo.type">종류</th><th data-i18n="geo.conf">신뢰도</th><th data-i18n="geo.lat">위도</th><th data-i18n="geo.lon">경도</th><th data-i18n="geo.alt">고도(m)</th></tr>
                                 </thead>
                                 <tbody id="geoTableBody">
-                                    <tr><td colspan="6"><div class="geo-empty">탐지된 대상이 없습니다.</div></td></tr>
+                                    <tr><td colspan="6"><div class="geo-empty" data-i18n="geo.empty">탐지된 대상이 없습니다.</div></td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -2148,14 +2180,14 @@
                     <div class="card snapshot-card">
                         <div class="card-head">
                             <div>
-                                <div class="card-title">캡처 스냅샷</div>
-                                <div class="card-sub" id="snapshotTimestamp">아직 캡처된 스냅샷이 없습니다.</div>
+                                <div class="card-title" data-i18n="snap.title">캡처 스냅샷</div>
+                                <div class="card-sub" id="snapshotTimestamp" data-i18n="snap.none">아직 캡처된 스냅샷이 없습니다.</div>
                                 <div class="snapshot-progress" id="snapshotProgress" hidden>
                                     <div class="snapshot-progress-bar" id="snapshotProgressBar"><div class="snapshot-progress-fill" id="snapshotProgressFill"></div></div>
                                     <div class="snapshot-progress-label" id="snapshotProgressLabel"></div>
                                 </div>
                                 <div class="snapshot-gauge" id="snapshotGauge">
-                                    <div class="gauge-names"><span>캡처</span><span>분석</span></div>
+                                    <div class="gauge-names"><span data-i18n="gauge.capture">캡처</span><span data-i18n="gauge.analysis">분석</span></div>
                                     <div class="gauge-scroll" id="gaugeScroll">
                                         <div class="gauge-track" id="gaugeCaptureTrack"></div>
                                         <div class="gauge-track" id="gaugeAnalysisTrack"></div>
@@ -2165,31 +2197,31 @@
                                         <span class="gauge-value" id="gaugeAnalysisValue"></span>
                                     </div>
                                     <div class="gauge-legend">
-                                        <span><i style="background:var(--safe)"></i>감지 없음</span>
-                                        <span><i style="background:var(--notice)"></i>차량</span>
-                                        <span><i style="background:var(--warn)"></i>사람</span>
-                                        <span><i style="background:var(--danger)"></i>사람+차량</span>
-                                        <span><i style="background:var(--brand-weak)"></i>분석 대기</span>
-                                        <span><i class="gauge-cell skipped" style="flex:none"></i>미분석</span>
+                                        <span><i style="background:var(--safe)"></i><span data-i18n="legend.none">감지 없음</span></span>
+                                        <span><i style="background:var(--notice)"></i><span data-i18n="label.vehicle">차량</span></span>
+                                        <span><i style="background:var(--warn)"></i><span data-i18n="label.person">사람</span></span>
+                                        <span><i style="background:var(--danger)"></i><span data-i18n="legend.both">사람+차량</span></span>
+                                        <span><i style="background:var(--brand-weak)"></i><span data-i18n="legend.pending">분석 대기</span></span>
+                                        <span><i class="gauge-cell skipped" style="flex:none"></i><span data-i18n="legend.skipped">미분석</span></span>
                                     </div>
                                 </div>
                             </div>
                             <div class="snapshot-head-actions">
-                                <button id="loadImageBtn" class="btn-ghost" style="display:none;" title="이미지를 불러와 즉시 분석합니다">불러오기</button>
+                                <button id="loadImageBtn" class="btn-ghost" style="display:none;" data-i18n-title="snap.loadTitle" title="이미지를 불러와 즉시 분석합니다" data-i18n="snap.load">불러오기</button>
                                 <div class="tab-group" id="snapshotTabs">
-                                    <button class="tab" data-view="raw">원본</button>
-                                    <button class="tab" data-view="annotated">분석</button>
-                                    <button class="tab active" data-view="split">분할</button>
+                                    <button class="tab" data-view="raw" data-i18n="snap.tabRaw">원본</button>
+                                    <button class="tab" data-view="annotated" data-i18n="snap.tabAnnotated">분석</button>
+                                    <button class="tab active" data-view="split" data-i18n="snap.tabSplit">분할</button>
                                 </div>
                             </div>
                         </div>
                         <div id="imagePair" class="image-pair split">
-                            <div class="image-cell" data-cell="raw">
-                                <img id="snapshotImage" alt="원본 스냅샷" />
+                            <div class="image-cell" data-cell="raw" data-wait-label="스냅샷 대기 중…">
+                                <img id="snapshotImage" data-i18n-alt="snap.rawAlt" alt="원본 스냅샷" />
                                 <div class="image-tag" id="snapshotTag">RAW</div>
                             </div>
-                            <div class="image-cell" data-cell="annotated">
-                                <img id="analysisImage" alt="분석 결과" />
+                            <div class="image-cell" data-cell="annotated" data-wait-label="스냅샷 대기 중…">
+                                <img id="analysisImage" data-i18n-alt="snap.resultAlt" alt="분석 결과" />
                                 <div class="image-tag analysis" id="analysisTag">ANNOTATED</div>
                             </div>
                         </div>
@@ -2198,24 +2230,24 @@
                     <div class="card geo-settings-card">
                         <div class="card-head">
                             <div>
-                                <div class="card-title">좌표 설정</div>
-                                <div class="card-sub">드론 텔레메트리 · 좌표 산출 기준</div>
+                                <div class="card-title" data-i18n="geoSet.title">좌표 설정</div>
+                                <div class="card-sub" data-i18n="geoSet.sub">드론 텔레메트리 · 좌표 산출 기준</div>
                             </div>
                             <label class="geo-toggle">
                                 <input type="checkbox" id="geoToggle" checked />
-                                좌표 표시
+                                <span data-i18n="geoSet.show">좌표 표시</span>
                             </label>
                         </div>
-                        <div class="geo-note"><span class="badge-est">추정</span> 가정 텔레메트리 기반 · 측량 정확도 아님</div>
+                        <div class="geo-note"><span class="badge-est" data-i18n="geo.est">추정</span> <span data-i18n="geoSet.note">가정 텔레메트리 기반 · 측량 정확도 아님</span></div>
                         <details class="geo-tele-wrap" open>
-                            <summary>드론 텔레메트리 (DJI Pilot 값 입력 → 실제 위치로 테스트)</summary>
+                            <summary data-i18n="geoSet.summary">드론 텔레메트리 (DJI Pilot 값 입력 → 실제 위치로 테스트)</summary>
                             <div class="geo-tele">
-                                <label>위도<input type="number" step="0.000001" id="teleLat" /></label>
-                                <label>경도<input type="number" step="0.000001" id="teleLon" /></label>
-                                <label>고도 AGL(m)<input type="number" step="1" id="teleAgl" /></label>
-                                <label>방위(°)<input type="number" step="1" id="teleHeading" /></label>
-                                <label>짐벌각(°)<input type="number" step="1" id="telePitch" /></label>
-                                <label>수직화각(°)<input type="number" step="1" id="teleVfov" /></label>
+                                <label><span data-i18n="geo.lat">위도</span><input type="number" step="0.000001" id="teleLat" /></label>
+                                <label><span data-i18n="geo.lon">경도</span><input type="number" step="0.000001" id="teleLon" /></label>
+                                <label><span data-i18n="tele.agl">고도 AGL(m)</span><input type="number" step="1" id="teleAgl" /></label>
+                                <label><span data-i18n="tele.heading">방위(°)</span><input type="number" step="1" id="teleHeading" /></label>
+                                <label><span data-i18n="tele.pitch">짐벌각(°)</span><input type="number" step="1" id="telePitch" /></label>
+                                <label><span data-i18n="tele.vfov">수직화각(°)</span><input type="number" step="1" id="teleVfov" /></label>
                             </div>
                         </details>
                     </div>
@@ -2229,15 +2261,15 @@
             <section id="eventsSection" class="card">
                 <div class="card-head">
                     <div>
-                        <div class="card-title">이벤트 아카이브</div>
-                        <div class="card-sub" id="resultPath">감지 결과는 results/events 폴더에 저장됩니다.</div>
+                        <div class="card-title" data-i18n="nav.events">이벤트 아카이브</div>
+                        <div class="card-sub" id="resultPath" data-i18n="events.savedHint">감지 결과는 results/events 폴더에 저장됩니다.</div>
                     </div>
                     <div class="card-tags">
-                        <button id="openEventFolderBtn" class="btn-ghost" disabled>저장 폴더 열기</button>
+                        <button id="openEventFolderBtn" class="btn-ghost" disabled data-i18n="events.openFolder">저장 폴더 열기</button>
                     </div>
                 </div>
                 <div id="recentEvents" class="events-grid">
-                    <div class="empty">아직 저장된 이벤트가 없습니다.</div>
+                    <div class="empty" data-i18n="events.empty">아직 저장된 이벤트가 없습니다.</div>
                 </div>
             </section>
             </div><!-- /view: events -->
@@ -2248,21 +2280,21 @@
     <div id="imageModal" class="modal">
         <div class="modal-card image-modal-card">
             <div class="modal-head">
-                <div class="modal-title">이미지 확대 보기</div>
+                <div class="modal-title" data-i18n="modal.zoomTitle">이미지 확대 보기</div>
                 <div class="modal-head-actions">
                     <span id="modalCounter" class="modal-counter"></span>
-                    <button id="zoomOutBtn" class="btn-ghost" title="축소 (휠 아래로)">−</button>
-                    <button id="zoomResetBtn" class="btn-ghost" title="원래 크기로">100%</button>
-                    <button id="zoomInBtn" class="btn-ghost" title="확대 (휠 위로)">+</button>
-                    <button id="closeModalBtn" class="btn-ghost">닫기</button>
+                    <button id="zoomOutBtn" class="btn-ghost" data-i18n-title="modal.zoomOut" title="축소 (휠 아래로)">−</button>
+                    <button id="zoomResetBtn" class="btn-ghost" data-i18n-title="modal.zoomReset" title="원래 크기로">100%</button>
+                    <button id="zoomInBtn" class="btn-ghost" data-i18n-title="modal.zoomIn" title="확대 (휠 위로)">+</button>
+                    <button id="closeModalBtn" class="btn-ghost" data-i18n="common.close">닫기</button>
                 </div>
             </div>
             <div id="modalStage" class="modal-stage">
-                <button id="prevImgBtn" class="nav-arrow prev" title="이전 (←)" aria-label="이전">
+                <button id="prevImgBtn" class="nav-arrow prev" data-i18n-title="modal.prev" title="이전 (←)" data-i18n-aria-label="modal.prevAria" aria-label="이전">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
-                <img id="modalImage" class="modal-image" alt="확대 이미지" draggable="false" />
-                <button id="nextImgBtn" class="nav-arrow next" title="다음 (→)" aria-label="다음">
+                <img id="modalImage" class="modal-image" data-i18n-alt="modal.imageAlt" alt="확대 이미지" draggable="false" />
+                <button id="nextImgBtn" class="nav-arrow next" data-i18n-title="modal.next" title="다음 (→)" data-i18n-aria-label="modal.nextAria" aria-label="다음">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
             </div>
@@ -2275,19 +2307,19 @@
         <div class="modal-card settings-card">
             <div class="modal-head">
                 <div>
-                    <div class="modal-title">감지 / 분석 설정</div>
+                    <div class="modal-title" data-i18n="settings.title">감지 / 분석 설정</div>
                     <div class="modal-caption" style="margin-top:4px;" id="settingsDeviceNote">실행 디바이스: —</div>
                 </div>
-                <button id="settingsCloseBtn" class="btn-ghost">닫기</button>
+                <button id="settingsCloseBtn" class="btn-ghost" data-i18n="common.close">닫기</button>
             </div>
 
             <div class="modal-body" id="settingsBody">
                 <div class="settings-group">
-                    <div class="settings-group-title">감지 민감도</div>
+                    <div class="settings-group-title" data-i18n="settings.gSensitivity">감지 민감도</div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">사람 최소 점수</div>
-                            <div class="setting-desc">이 신뢰도 미만의 사람 감지는 무시됩니다. 높일수록 오탐↓, 놓침↑.</div>
+                            <div class="setting-label" data-i18n="settings.personScore">사람 최소 점수</div>
+                            <div class="setting-desc" data-i18n="settings.personScoreDesc">이 신뢰도 미만의 사람 감지는 무시됩니다. 높일수록 오탐↓, 놓침↑.</div>
                         </div>
                         <div class="setting-control">
                             <input type="range" id="setPersonScore" min="0" max="0.9" step="0.01" />
@@ -2296,8 +2328,8 @@
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">차량 최소 점수</div>
-                            <div class="setting-desc">이 신뢰도 미만의 차량 감지는 무시됩니다.</div>
+                            <div class="setting-label" data-i18n="settings.vehicleScore">차량 최소 점수</div>
+                            <div class="setting-desc" data-i18n="settings.vehicleScoreDesc">이 신뢰도 미만의 차량 감지는 무시됩니다.</div>
                         </div>
                         <div class="setting-control">
                             <input type="range" id="setVehicleScore" min="0" max="0.9" step="0.01" />
@@ -2306,8 +2338,8 @@
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">모델 신뢰도 하한</div>
-                            <div class="setting-desc">탐지 모델이 후보를 출력하는 최저 임계값(바닥값). 보통 위 항목으로 조정합니다.</div>
+                            <div class="setting-label" data-i18n="settings.modelConf">모델 신뢰도 하한</div>
+                            <div class="setting-desc" data-i18n="settings.modelConfDesc">탐지 모델이 후보를 출력하는 최저 임계값(바닥값). 보통 위 항목으로 조정합니다.</div>
                         </div>
                         <div class="setting-control">
                             <input type="range" id="setModelConf" min="0.01" max="0.6" step="0.01" />
@@ -2317,53 +2349,53 @@
                 </div>
 
                 <div class="settings-group">
-                    <div class="settings-group-title">샘플링 / 분석</div>
+                    <div class="settings-group-title" data-i18n="settings.gSampling">샘플링 / 분석</div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">스크린샷(분석) 간격</div>
-                            <div class="setting-desc">몇 초마다 한 장씩 캡처해 분석할지 정합니다. 다음 분석부터 기본값으로 적용됩니다.</div>
+                            <div class="setting-label" data-i18n="settings.interval">스크린샷(분석) 간격</div>
+                            <div class="setting-desc" data-i18n="settings.intervalDesc">몇 초마다 한 장씩 캡처해 분석할지 정합니다. 다음 분석부터 기본값으로 적용됩니다.</div>
                         </div>
                         <div class="setting-control">
                             <input type="number" id="setInterval" min="1" max="10" step="1" />
-                            <span class="setting-val">초</span>
+                            <span class="setting-val" data-i18n="unit.secondsWord">초</span>
                         </div>
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">트랙 확정 후에만 알람</div>
-                            <div class="setting-desc">여러 프레임 연속 감지된 객체만 이벤트로 인정합니다. 깜빡이는 일시적 오탐 제거에 효과적.</div>
+                            <div class="setting-label" data-i18n="settings.confirm">트랙 확정 후에만 알람</div>
+                            <div class="setting-desc" data-i18n="settings.confirmDesc">여러 프레임 연속 감지된 객체만 이벤트로 인정합니다. 깜빡이는 일시적 오탐 제거에 효과적.</div>
                         </div>
                         <label class="switch"><input type="checkbox" id="setRequireConfirm" /><span class="slider"></span></label>
                     </div>
                 </div>
 
                 <div class="settings-group">
-                    <div class="settings-group-title">의미 검증(VLM) / 이벤트</div>
+                    <div class="settings-group-title" data-i18n="settings.gVlm">의미 검증(VLM) / 이벤트</div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">VLM 의미 검증 사용</div>
-                            <div class="setting-desc">감지 박스를 의미 모델로 한 번 더 확인합니다. 끄면 빨라지지만 오탐이 늘 수 있습니다.</div>
+                            <div class="setting-label" data-i18n="settings.vlm">VLM 의미 검증 사용</div>
+                            <div class="setting-desc" data-i18n="settings.vlmDesc">감지 박스를 의미 모델로 한 번 더 확인합니다. 끄면 빨라지지만 오탐이 늘 수 있습니다.</div>
                         </div>
                         <label class="switch"><input type="checkbox" id="setVlmEnabled" /><span class="slider"></span></label>
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">VLM 엄격 모드</div>
-                            <div class="setting-desc">바위·그림자 등 오탐 후보(부정 프롬프트) 점수가 더 높으면 탈락시킵니다.</div>
+                            <div class="setting-label" data-i18n="settings.vlmStrict">VLM 엄격 모드</div>
+                            <div class="setting-desc" data-i18n="settings.vlmStrictDesc">바위·그림자 등 오탐 후보(부정 프롬프트) 점수가 더 높으면 탈락시킵니다.</div>
                         </div>
                         <label class="switch"><input type="checkbox" id="setVlmStrict" /><span class="slider"></span></label>
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">이벤트 자동 저장</div>
-                            <div class="setting-desc">사람/차량 감지 시 결과 이미지를 results/events 폴더에 저장합니다.</div>
+                            <div class="setting-label" data-i18n="settings.eventSave">이벤트 자동 저장</div>
+                            <div class="setting-desc" data-i18n="settings.eventSaveDesc">사람/차량 감지 시 결과 이미지를 results/events 폴더에 저장합니다.</div>
                         </div>
                         <label class="switch"><input type="checkbox" id="setEventEnabled" /><span class="slider"></span></label>
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">미리보기 이미지 품질</div>
-                            <div class="setting-desc">화면에 표시되는 JPEG 품질(40~100). 낮추면 전송이 가벼워집니다.</div>
+                            <div class="setting-label" data-i18n="settings.jpeg">미리보기 이미지 품질</div>
+                            <div class="setting-desc" data-i18n="settings.jpegDesc">화면에 표시되는 JPEG 품질(40~100). 낮추면 전송이 가벼워집니다.</div>
                         </div>
                         <div class="setting-control">
                             <input type="range" id="setJpegQuality" min="40" max="100" step="1" />
@@ -2373,32 +2405,32 @@
                 </div>
 
                 <div class="settings-group">
-                    <div class="settings-group-title">CPU 강제 옵션 (고급)</div>
+                    <div class="settings-group-title" data-i18n="settings.gCpu">CPU 강제 옵션 (고급)</div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">CPU에서 SAHI(L2) 강제 사용</div>
-                            <div class="setting-desc">GPU가 없을 때는 SAHI 타일 분할이 자동으로 꺼집니다. 켜면 작은 객체 탐지가 좋아지지만 매우 느려집니다.</div>
+                            <div class="setting-label" data-i18n="settings.cpuSahi">CPU에서 SAHI(L2) 강제 사용</div>
+                            <div class="setting-desc" data-i18n="settings.cpuSahiDesc">GPU가 없을 때는 SAHI 타일 분할이 자동으로 꺼집니다. 켜면 작은 객체 탐지가 좋아지지만 매우 느려집니다.</div>
                         </div>
                         <label class="switch"><input type="checkbox" id="setCpuAllowSahi" /><span class="slider"></span></label>
                     </div>
                     <div class="setting-row">
                         <div>
-                            <div class="setting-label">CPU에서 VLM(L3) 강제 사용</div>
-                            <div class="setting-desc">GPU가 없을 때는 VLM 의미 검증이 자동으로 꺼집니다. 켜면 오탐이 줄지만 프레임당 수 초 이상 느려질 수 있습니다.</div>
+                            <div class="setting-label" data-i18n="settings.cpuVlm">CPU에서 VLM(L3) 강제 사용</div>
+                            <div class="setting-desc" data-i18n="settings.cpuVlmDesc">GPU가 없을 때는 VLM 의미 검증이 자동으로 꺼집니다. 켜면 오탐이 줄지만 프레임당 수 초 이상 느려질 수 있습니다.</div>
                         </div>
                         <label class="switch"><input type="checkbox" id="setCpuAllowVlm" /><span class="slider"></span></label>
                     </div>
                     <div class="setting-row">
-                        <div class="setting-desc" id="cpuForceNote">이 옵션은 실행 디바이스가 CPU일 때만 적용됩니다.</div>
+                        <div class="setting-desc" id="cpuForceNote" data-i18n="settings.cpuNote">이 옵션은 실행 디바이스가 CPU일 때만 적용됩니다.</div>
                     </div>
                 </div>
             </div>
 
             <div class="modal-foot">
-                <div class="foot-note" id="settingsFootNote">변경 즉시 실행 중인 분석에도 반영됩니다.</div>
+                <div class="foot-note" id="settingsFootNote" data-i18n="settings.footNote">변경 즉시 실행 중인 분석에도 반영됩니다.</div>
                 <div class="foot-actions">
-                    <button id="settingsResetBtn" class="btn-ghost">되돌리기</button>
-                    <button id="settingsSaveBtn" class="btn-primary">저장</button>
+                    <button id="settingsResetBtn" class="btn-ghost" data-i18n="settings.reset">되돌리기</button>
+                    <button id="settingsSaveBtn" class="btn-primary" data-i18n="settings.save">저장</button>
                 </div>
             </div>
         </div>
@@ -2407,9 +2439,22 @@
     <!-- Toast stack -->
     <div id="toastStack" class="toast-stack"></div>
 
+    <script src="i18n.js"></script>
     <script>
         const { ipcRenderer } = require('electron');
         const path = require('path');
+
+        // ============ i18n (see i18n.js) ============
+        initI18n();
+        // Lazy so a localized number inside re-formats when the language changes.
+        const accent = (html) => lazy(() => `<span class="accent">${html}</span>`);
+        document.querySelectorAll('.image-cell[data-wait-label]').forEach((el) => bindAttr(el, 'data-wait-label', 'snap.waitingCell'));
+        // State-driven pieces that aren't plain bound text: re-render from the last data.
+        onLangChange(() => {
+            if (lastGaugeState) { gaugeSignature = ''; renderSnapshotGauge(lastGaugeState); }
+            if (lastEventsList && lastEventsList.length) { _lastEventsSig = ''; renderRecentEvents(lastEventsList); }
+            if (lastGeoDetections !== null) renderGeoTags(lastGeoDetections);
+        });
 
         // ============ DOM refs ============
         const analyzeBtn = document.getElementById('analyzeBtn');
@@ -2530,9 +2575,10 @@
         const SETTINGS_KEY = 'aerosentinel.settings.v1';
 
         // ============ Helpers ============
+        // Locale-aware (see fmtNumber in i18n.js). Returns a lazy value that
+        // stringifies with the current locale — display use only, not math.
         function formatNumber(value, digits = 0) {
-            const n = Number.isFinite(Number(value)) ? Number(value) : 0;
-            return n.toFixed(digits);
+            return fmtNumber(value, digits);
         }
 
         function toFileUrl(filePath) {
@@ -2563,8 +2609,8 @@
         }
 
         function riskKor(level) {
-            const map = { clear: '안전', notice: '주의', warning: '경고', critical: '위급' };
-            return map[String(level || 'clear').toLowerCase()] || '안전';
+            const lv = String(level || 'clear').toLowerCase();
+            return t(['clear', 'notice', 'warning', 'critical'].includes(lv) ? `risk.${lv}` : 'risk.clear');
         }
 
         function setRisk(level) {
@@ -2580,9 +2626,19 @@
             lastRiskLevel = level || 'clear';
         }
 
-        function setMissionState(text, klass) {
+        // `key` is an i18n key (mission.*); remembered so a language switch re-renders it.
+        let lastMission = null;
+        function setMissionState(key, klass) {
+            lastMission = { key, klass };
             missionState.className = `mission-state ${klass}`;
-            missionState.innerHTML = `<span class="led ${klass === 'active' ? 'on' : ''}"></span>${escapeHtml(text)}`;
+            missionState.innerHTML = `<span class="led ${klass === 'active' ? 'on' : ''}"></span>${escapeHtml(t(key))}`;
+        }
+        onLangChange(() => { if (lastMission) setMissionState(lastMission.key, lastMission.klass); });
+
+        // Engine risk_summary arrives in Korean; derive the localized text from risk_level.
+        function riskSummaryKey(level) {
+            const lv = String(level || 'clear').toLowerCase();
+            return ['clear', 'notice', 'warning', 'critical'].includes(lv) ? `risk.summary.${lv}` : 'risk.summary.clear';
         }
 
         function setEngineLed(state) {
@@ -2626,9 +2682,7 @@
                 // Internal pipeline layers (L1·L4·L5) removed from the badge —
                 // not meaningful to end users; keep just the device (CPU/GPU).
                 deviceBadge.textContent = `Device · ${dev}`;
-                deviceBadge.title = dev === 'CPU'
-                    ? 'CPU 모드 — 무거운 레이어(L2 SAHI / L3 VLM)는 기본 비활성화됩니다. 설정에서 강제로 켤 수 있습니다.'
-                    : 'GPU(CUDA) 모드 — 전체 레이어 사용 가능';
+                bindAttr(deviceBadge, 'title', dev === 'CPU' ? 'engine.deviceCpu' : 'engine.deviceGpu');
             }
         }
 
@@ -2668,21 +2722,21 @@
             lastRiskLevel = 'clear';
             lastEventSignature = '';
 
-            selectedVideo.textContent = '없음';
-            samplingMeta.textContent = `${intervalRange.value}초`;
+            bindText(selectedVideo, 'common.none');
+            bindText(samplingMeta, 'unit.seconds', { n: formatNumber(intervalRange.value) });
             profileMeta.textContent = profileSelect.value;
             streamInfo.textContent = 'stream idle';
-            setMissionState('대기 중', 'idle');
+            setMissionState('mission.idle', 'idle');
             recDot.classList.add('idle');
 
-            riskSummary.textContent = '현재 감지된 사람이나 차량이 없습니다.';
+            bindText(riskSummary, 'risk.summary.clear');
             setRisk('clear');
 
             snapshotImage.removeAttribute('src');
             analysisImage.removeAttribute('src');
             resetImageTags();
             imagePair.classList.remove('is-waiting');
-            snapshotTimestamp.textContent = '아직 캡처된 스냅샷이 없습니다.';
+            bindText(snapshotTimestamp, 'snap.none');
             snapshotProgress.hidden = true;
             snapshotProgressBar.classList.remove('analyzing');
             snapshotProgressLabel.textContent = '';
@@ -2694,48 +2748,44 @@
 
             currentPersons.textContent = '0';
             currentVehicles.textContent = '0';
-            streamFps.textContent = '0.0';
-            inferenceFps.textContent = '0.0';
+            streamFps.textContent = formatNumber(0, 1);
+            inferenceFps.textContent = formatNumber(0, 1);
             snapshotCount.textContent = '0';
             analysisCount.textContent = '0';
             eventCount.textContent = '0';
             navEventsCount.textContent = '0';
 
-            hudTime.textContent = '⏱ 0.0s';
+            hudTime.textContent = `⏱ ${t('unit.seconds', { n: formatNumber(0, 1) })}`;
             hudCounts.textContent = '👤 0 · 🚗 0';
-            hudFps.textContent = '⚡ 0.0 fps';
+            hudFps.textContent = `⚡ ${t('unit.fps', { n: formatNumber(0, 1) })}`;
             frameTag.textContent = 'frame · 0 / 0';
 
             progressFill.style.width = '0%';
             progressKnob.style.left = '0%';
-            progressPercent.textContent = '0%';
-            progressText.textContent = '대기 중';
+            progressPercent.textContent = fmtPercent(0);
+            bindText(progressText, 'mission.idle');
             isPaused = false;
             isSeeking = false;
             setPauseButton(false);
             enablePlaybackControls(false);
 
-            recentEvents.innerHTML = '<div class="empty">아직 저장된 이벤트가 없습니다.</div>';
-            resultPath.textContent = '감지 결과는 results/events 폴더에 저장됩니다.';
+            renderEventsEmpty('events.empty');
+            bindText(resultPath, 'events.savedHint');
 
             openEventFolderBtn.disabled = true;
         }
 
         // ============ Toast ============
         function pushToast(level) {
-            const titles = {
-                notice: '주의 단계 감지',
-                warning: '경고 단계 감지',
-                critical: '위급 상황 감지',
-            };
             const klass = String(level).toLowerCase();
+            const title = ['notice', 'warning', 'critical'].includes(klass) ? t(`toast.${klass}`) : t('toast.event');
             const node = document.createElement('div');
             node.className = `toast ${klass}`;
             node.innerHTML = `
                 <div class="toast-bar"></div>
                 <div>
-                    <div class="toast-title">${escapeHtml(titles[klass] || '감지 이벤트')}</div>
-                    <div class="toast-body">화면 우측 패널과 이벤트 아카이브에서 상세 정보를 확인하세요.</div>
+                    <div class="toast-title">${escapeHtml(title)}</div>
+                    <div class="toast-body">${escapeHtml(t('toast.body'))}</div>
                 </div>
             `;
             toastStack.appendChild(node);
@@ -2761,11 +2811,10 @@
         // seconds. Rebuilding every tick would reload all thumbnails and flicker.
         let _lastEventsSig = '';
 
-        // ISO "2026-07-27T10:24:33" -> "10:24:33" (사용자 요청: 시:분:초 유지).
+        // ISO "2026-07-27T10:24:33" -> localized 24h "10:24:33" (사용자 요청: 시:분:초 유지).
         function formatEventTime(ts) {
             if (!ts) return '-';
-            const m = String(ts).match(/(\d{1,2}):(\d{2}):(\d{2})/);
-            return m ? m[0] : String(ts);
+            return String(fmtTime(ts));
         }
 
         // ============ Capture / analysis cell gauge ============
@@ -2776,8 +2825,9 @@
         // Cells stay 1:1 with captures well past any realistic session; only a
         // marathon run starts grouping, to keep the DOM from growing unbounded.
         const GAUGE_MAX_CELLS = 600;
-        const GAUGE_RISK_TEXT = ['감지 없음', '차량 감지', '사람 감지', '사람+차량 감지'];
+        const gaugeRiskText = (r) => t(`gauge.r${r}`);
         let gaugeSignature = '';
+        let lastGaugeState = null;
 
         // Analyses still to land: the queued backlog plus the one inside the
         // model right now. Capture runs on the sampling clock and never waits
@@ -2787,6 +2837,7 @@
         }
 
         function renderSnapshotGauge(state) {
+            lastGaugeState = state;
             const marks = String(state.snapshot_marks || '');
             const captured = Number(state.snapshot_count || 0);
             const analyzed = marks.length;
@@ -2844,18 +2895,18 @@
                     if (worst >= 0) {
                         cls += ` r${worst}`;
                         tip = binSize === 1
-                            ? `${start + 1}번째 · ${GAUGE_RISK_TEXT[worst]}`
-                            : `${start + 1}~${end}번째 · 최고 ${GAUGE_RISK_TEXT[worst]}`;
+                            ? t('gauge.tipOne', { i: formatNumber(start + 1), risk: gaugeRiskText(worst) })
+                            : t('gauge.tipRange', { i: formatNumber(start + 1), j: formatNumber(end), risk: gaugeRiskText(worst) });
                     } else if (skipped) {
                         cls += ' skipped';
-                        tip = `${start + 1}번째 · 미분석(대기열 초과)`;
+                        tip = t('gauge.tipSkipped', { i: formatNumber(start + 1) });
                     } else if (pending) {
                         cls += ' busy';
-                        tip = `${start + 1}번째 · 분석 대기`;
+                        tip = t('gauge.tipPending', { i: formatNumber(start + 1) });
                     } else {
-                        tip = `${start + 1}번째 · 미캡처`;
+                        tip = t('gauge.tipNotCaptured', { i: formatNumber(start + 1) });
                     }
-                    analysisCells.push(`<i class="${cls}" title="${tip}"></i>`);
+                    analysisCells.push(`<i class="${cls}" title="${escapeHtml(tip)}"></i>`);
                 }
 
                 // Follow the newest cell, unless the user has scrolled back to
@@ -2872,27 +2923,36 @@
             // clock — slow playback outruns it — so it could read "17 / 15".
             // The track still shows the remaining slots visually; no number
             // that can contradict itself.
-            gaugeCaptureValue.innerHTML = `<b>${formatNumber(captured)}</b>장`;
+            gaugeCaptureValue.innerHTML = t('gauge.captured', { n: `<b>${formatNumber(captured)}</b>` });
 
             const detected = marks.replace(/0/g, '').length;
-            const parts = [`<b>${formatNumber(analyzed)}</b> 완료`, `감지 ${formatNumber(detected)}`];
+            const parts = [t('gauge.done', { n: `<b>${formatNumber(analyzed)}</b>` }), t('gauge.detected', { n: formatNumber(detected) })];
             // On a stream the shortfall is mostly frames intentionally skipped to
             // stay real-time, so it is reported rather than drawn as backlog.
             if (isStream && captured - analyzed > 0) {
-                parts.push(`미분석 ${formatNumber(captured - analyzed)}`);
+                parts.push(t('gauge.unanalyzed', { n: formatNumber(captured - analyzed) }));
             }
             gaugeAnalysisValue.innerHTML = parts.join(' · ');
         }
 
+        let lastEventsList = null;
+        function renderEventsEmpty(key) {
+            lastEventsList = null;
+            recentEvents.innerHTML = `<div class="empty">${escapeHtml(t(key))}</div>`;
+            const empty = recentEvents.firstElementChild;
+            bindText(empty, key);
+        }
+
         function renderRecentEvents(events) {
             events = events || [];
+            lastEventsList = events;
             const newest = events[0] || {};
             const sig = `${events.length}|${newest.frame_index || ''}|${newest.timestamp || ''}`;
             if (sig === _lastEventsSig) return;  // no change → skip the rebuild
             _lastEventsSig = sig;
 
             if (events.length === 0) {
-                recentEvents.innerHTML = '<div class="empty">아직 저장된 이벤트가 없습니다.</div>';
+                renderEventsEmpty('events.empty');
                 return;
             }
 
@@ -2914,10 +2974,10 @@
                             </div>
                             <div class="event-counts">
                                 <div class="event-count person ${persons ? '' : 'zero'}">
-                                    <span class="num">${persons}</span><span class="lbl">사람</span>
+                                    <span class="num">${formatNumber(persons)}</span><span class="lbl">${escapeHtml(t('label.person'))}</span>
                                 </div>
                                 <div class="event-count vehicle ${vehicles ? '' : 'zero'}">
-                                    <span class="num">${vehicles}</span><span class="lbl">차량</span>
+                                    <span class="num">${formatNumber(vehicles)}</span><span class="lbl">${escapeHtml(t('label.vehicle'))}</span>
                                 </div>
                             </div>
                         </div>
@@ -2977,7 +3037,9 @@
 
         function formatStageMs(ms) {
             if (!ms) return '';
-            return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`;
+            return ms >= 1000
+                ? t('unit.seconds', { n: formatNumber(ms / 1000, 1) })
+                : t('unit.ms', { n: formatNumber(ms) });
         }
 
         function escapeHtml(text) {
@@ -2988,8 +3050,10 @@
 
         let enginePrepStagesSig = '';
 
+        let lastEnginePrep = null;
         function renderEnginePrep(loading) {
             if (!enginePrepEl || !loading) return;
+            lastEnginePrep = loading;
 
             const failed = loading.state === 'error';
             const percent = Math.max(0, Math.min(100, Number(loading.percent) || 0));
@@ -2999,31 +3063,31 @@
             enginePrepActive = true;
 
             enginePrepFillEl.style.width = `${failed ? 100 : percent}%`;
-            enginePrepPctEl.textContent = failed ? '실패' : `${Math.round(percent)}%`;
+            enginePrepPctEl.textContent = failed ? t('engine.prepFailedPct') : fmtPercent(percent);
 
             if (failed) {
-                enginePrepTextEl.textContent = 'AI 엔진 준비에 실패했습니다';
+                enginePrepTextEl.textContent = t('engine.prepFailed');
             } else if ((loading.downloads_pending || []).length) {
-                enginePrepTextEl.textContent =
-                    'AI 엔진 최초 설치 중 — 모델 가중치를 내려받고 있습니다 (수 분 소요)';
+                enginePrepTextEl.textContent = t('engine.firstInstall');
             } else {
-                enginePrepTextEl.textContent = 'AI 엔진을 준비하고 있습니다…';
+                enginePrepTextEl.textContent = t('engine.preparing');
             }
 
             // Sub-line: what is happening right now, plus elapsed time.
             const elapsed = formatStageMs(loading.elapsed_ms);
             if (failed) {
-                enginePrepSubEl.textContent = loading.error || '알 수 없는 오류';
+                enginePrepSubEl.textContent = loading.error || t('common.unknownError');
             } else {
                 const parts = [];
-                if (loading.stage_label) parts.push(loading.stage_label);
+                const stageName = stageLabel(loading.stage, loading.stage_label);
+                if (stageName) parts.push(stageName);
                 if (loading.stage_detail) parts.push(loading.stage_detail);
-                if (elapsed) parts.push(`${elapsed} 경과`);
+                if (elapsed) parts.push(t('engine.elapsed', { t: elapsed }));
                 enginePrepSubEl.textContent = parts.join(' · ');
             }
 
             const stages = loading.stages || [];
-            const sig = JSON.stringify(stages);
+            const sig = `${getLang()}|${JSON.stringify(stages)}`;
             if (sig === enginePrepStagesSig) return;
             enginePrepStagesSig = sig;
 
@@ -3035,11 +3099,24 @@
                 const ms = stage.status === 'done' ? formatStageMs(stage.ms) : '';
                 return `<div class="engine-prep-stage ${stage.status}">`
                     + `<span class="mark">${mark}</span>`
-                    + `<span class="name">${escapeHtml(stage.label)}${detail}</span>`
+                    + `<span class="name">${escapeHtml(stageLabel(stage.key, stage.label))}${detail}</span>`
                     + `<span class="ms">${ms}</span>`
                     + `</div>`;
             }).join('');
         }
+
+        // Engine stage labels are Korean; translate by stage key when we know it.
+        function stageLabel(key, fallback) {
+            if (key) {
+                const k = `stage.${key}`;
+                const txt = t(k);
+                if (txt !== k) return txt;
+            }
+            return fallback || '';
+        }
+        onLangChange(() => {
+            if (enginePrepActive && lastEnginePrep) renderEnginePrep(lastEnginePrep);
+        });
 
         function completeEnginePrep(loading) {
             // Guard before rendering: on a renderer reload against an already
@@ -3051,7 +3128,7 @@
             if (loading) renderEnginePrep(loading);
             enginePrepActive = false;
             if (enginePrepFillEl) enginePrepFillEl.style.width = '100%';
-            if (enginePrepPctEl) enginePrepPctEl.textContent = '100%';
+            if (enginePrepPctEl) enginePrepPctEl.textContent = fmtPercent(100);
             setTimeout(() => { if (enginePrepEl) enginePrepEl.classList.remove('show'); }, 700);
         }
 
@@ -3070,8 +3147,8 @@
             if (response && response.status === 'error') {
                 setEngineLed('error');
                 hideEnginePrep();
-                setEngineBanner(`AI 엔진에 연결할 수 없습니다: ${response.msg || '엔진 응답 없음'}`);
-                statusLine.textContent = 'AI 엔진 연결 오류 — 엔진 상태를 확인해 주세요.';
+                setEngineBanner(t('engine.connectFail', { msg: response.msg || t('common.noResponse') }));
+                bindText(statusLine, 'engine.connectFailStatus');
                 return;
             }
 
@@ -3082,7 +3159,7 @@
                 completeEnginePrep(loading);
                 setEngineReady(true, response);
                 if (!isProcessing) {
-                    statusLine.textContent = '모델 준비가 완료되었습니다. 드론 영상을 선택해 주세요.';
+                    bindText(statusLine, 'engine.modelReady');
                 }
                 return;
             }
@@ -3093,16 +3170,18 @@
                 renderEnginePrep(loading);
                 setEngineLed('error');
                 setEngineReady(false, response);
-                setEngineBanner(`AI 모델 로드에 실패했습니다: ${loading.error || '알 수 없는 오류'}`);
-                statusLine.textContent = 'AI 모델 로드 실패 — 엔진 로그를 확인해 주세요.';
+                setEngineBanner(t('engine.loadFail', { msg: loading.error || t('common.unknownError') }));
+                bindText(statusLine, 'engine.loadFailStatus');
                 return;
             }
 
             renderEnginePrep(loading);
             setEngineReady(false, response);
-            statusLine.textContent = loading && loading.stage_label
-                ? `AI 엔진 준비 중 — ${loading.stage_label}`
-                : '아직 모델을 로딩 중입니다.';
+            if (loading && loading.stage_label) {
+                bindText(statusLine, 'engine.preparingStage', { stage: stageLabel(loading.stage, loading.stage_label) });
+            } else {
+                bindText(statusLine, 'engine.stillLoading');
+            }
         }
 
         // While loading, poll fast enough that a 5-second startup still reads as
@@ -3169,15 +3248,17 @@
             return { lat, lon, alt: t.groundAltMeters };
         }
 
+        let lastGeoDetections = null;
         function renderGeoTags(detections) {
             if (!geoTableBody) return;
+            lastGeoDetections = detections;
             const on = !geoToggle || geoToggle.checked;
             const card = document.getElementById('geoResultCard');
             if (card) card.style.display = on ? '' : 'none';
             if (!on) return;
             const dets = Array.isArray(detections) ? detections : [];
             if (!dets.length) {
-                geoTableBody.innerHTML = '<tr><td colspan="6"><div class="geo-empty">탐지된 대상이 없습니다.</div></td></tr>';
+                geoTableBody.innerHTML = `<tr><td colspan="6"><div class="geo-empty">${escapeHtml(t('geo.empty'))}</div></td></tr>`;
                 return;
             }
             const imgW = analysisImage.naturalWidth || 1920;
@@ -3188,11 +3269,11 @@
                 const geo = pixelToLatLon(px, py, imgW, imgH, GEO_TELEMETRY);
                 const isPerson = d.label === 'person';
                 const kls = isPerson ? 'person' : 'vehicle';
-                const kor = isPerson ? '사람' : '차량';
-                const score = d.score != null ? `${Math.round(Number(d.score) * 100)}%` : '—';
+                const kor = escapeHtml(t(isPerson ? 'label.person' : 'label.vehicle'));
+                const score = d.score != null ? fmtPercent(Number(d.score) * 100) : '—';
                 const coords = geo
                     ? `<td class="geo-coord">${geo.lat.toFixed(6)}</td><td class="geo-coord">${geo.lon.toFixed(6)}</td><td class="geo-coord">${geo.alt.toFixed(0)}</td>`
-                    : `<td class="geo-coord" colspan="3">지평선 부근 · 산출 불가</td>`;
+                    : `<td class="geo-coord" colspan="3">${escapeHtml(t('geo.horizon'))}</td>`;
                 return `<tr><td>${i + 1}</td><td><span class="geo-cls"><span class="geo-dot ${kls}"></span>${kor}</span></td><td>${score}</td>${coords}</tr>`;
             }).join('');
         }
@@ -3237,13 +3318,13 @@
             navEventsCount.textContent = formatNumber(state.event_count);
 
             hudCounts.textContent = `👤 ${persons} · 🚗 ${vehicles}`;
-            hudTime.textContent = `⏱ ${formatNumber(state.current_video_time, 1)}s`;
-            hudFps.textContent = `⚡ ${formatNumber(state.inference_fps, 1)} fps`;
+            hudTime.textContent = `⏱ ${t('unit.seconds', { n: formatNumber(state.current_video_time, 1) })}`;
+            hudFps.textContent = `⚡ ${t('unit.fps', { n: formatNumber(state.inference_fps, 1) })}`;
             frameTag.textContent = `frame · ${formatNumber(state.processed_frames)} / ${formatNumber(state.total_frames)}`;
 
             streamInfo.textContent = `stream ${formatNumber(state.source_fps, 1)} fps · sample ${formatNumber(state.analysis_interval_seconds, 0)}s`;
-            samplingMeta.textContent = `${formatNumber(state.analysis_interval_seconds, 0)}초`;
-            riskSummary.textContent = state.risk_summary || '현재 감지된 사람이나 차량이 없습니다.';
+            bindText(samplingMeta, 'unit.seconds', { n: formatNumber(state.analysis_interval_seconds, 0) });
+            bindText(riskSummary, riskSummaryKey(state.risk_level));
 
             setRisk(state.risk_level || 'clear');
 
@@ -3252,7 +3333,7 @@
             if (!isSeeking) {
                 progressFill.style.width = `${progress}%`;
                 progressKnob.style.left = `${progress}%`;
-                progressPercent.textContent = `${formatNumber(progress)}%`;
+                progressPercent.textContent = fmtPercent(progress);
             }
             // Keep the pause button in sync with the engine's paused state.
             isPaused = !!state.paused;
@@ -3279,21 +3360,24 @@
             if (state.latest_snapshot_base64) {
                 snapshotImage.src = `data:image/jpeg;base64,${state.latest_snapshot_base64}`;
                 imagePair.classList.remove('is-waiting');
-                snapshotTag.textContent = snapSeq > 0 ? `RAW · ${formatNumber(snapSeq)}번째 캡처` : 'RAW';
+                snapshotTag.textContent = snapSeq > 0 ? `RAW · ${t('snap.nth', { n: formatNumber(snapSeq) })}` : 'RAW';
             }
             if (state.latest_result_base64) {
                 analysisImage.src = `data:image/jpeg;base64,${state.latest_result_base64}`;
                 analysisTag.textContent = resultSeq > 0
-                    ? `ANALYZED · ${formatNumber(resultSeq)}번째 캡처`
+                    ? `ANALYZED · ${t('snap.nth', { n: formatNumber(resultSeq) })}`
                     : 'ANNOTATED';
             }
             if (state.latest_snapshot_timestamp) {
-                const capturedAt = snapSeq > 0
-                    ? `${formatNumber(snapSeq)}번째 캡처 · ${state.latest_snapshot_timestamp}`
-                    : state.latest_snapshot_timestamp;
-                snapshotTimestamp.textContent = state.analysis_pending
-                    ? `${capturedAt} · 분석은 뒤따라 진행 중`
-                    : capturedAt;
+                const time = fmtDateTime(state.latest_snapshot_timestamp);
+                if (snapSeq > 0) {
+                    const nth = lazy(() => t('snap.nth', { n: formatNumber(snapSeq) }));
+                    bindText(snapshotTimestamp, state.analysis_pending ? 'snap.capturedAtTrailing' : 'snap.capturedAt', { nth, time });
+                } else {
+                    snapshotTimestamp.textContent = state.analysis_pending
+                        ? `${time} · ${t('snap.analysisTrailing')}`
+                        : String(time);
+                }
             }
 
             // Capture / analysis progress. snapshot_count ticks up in real time
@@ -3315,15 +3399,16 @@
                     // slow model just looks like the counter stalling.
                     snapshotProgressBar.classList.add('analyzing');
                     const nowIdx = Math.min(capturedN, analyzedN + 1);
-                    const queued = backlogN > 0 ? ` · 대기 <b>${formatNumber(backlogN)}</b>장` : '';
-                    const lost = droppedN > 0 ? ` · 미분석 <b>${formatNumber(droppedN)}</b>장` : '';
+                    const queued = backlogN > 0 ? t('snap.progressQueued', { n: `<b>${formatNumber(backlogN)}</b>` }) : '';
+                    const lost = droppedN > 0 ? t('snap.progressLost', { n: `<b>${formatNumber(droppedN)}</b>` }) : '';
+                    const now = `<span class="now">${t('snap.progressNow', { n: formatNumber(nowIdx) })}</span>`;
                     snapshotProgressLabel.innerHTML =
-                        `캡처 <b>${formatNumber(capturedN)}</b>장 · <span class="now">${formatNumber(nowIdx)}번째 분석 중</span>${queued}${lost}`;
+                        t('snap.progressAnalyzing', { c: `<b>${formatNumber(capturedN)}</b>`, now }) + queued + lost;
                 } else {
                     snapshotProgressBar.classList.remove('analyzing');
-                    const lost = droppedN > 0 ? ` · 미분석 <b>${formatNumber(droppedN)}</b>장` : '';
+                    const lost = droppedN > 0 ? t('snap.progressLost', { n: `<b>${formatNumber(droppedN)}</b>` }) : '';
                     snapshotProgressLabel.innerHTML =
-                        `캡처 <b>${formatNumber(capturedN)}</b>장 · <b>${formatNumber(analyzedN)}</b>장 분석 완료${lost}`;
+                        t('snap.progressDone', { c: `<b>${formatNumber(capturedN)}</b>`, a: `<b>${formatNumber(analyzedN)}</b>` }) + lost;
                 }
             } else {
                 snapshotProgress.hidden = true;
@@ -3335,11 +3420,11 @@
 
             const eventDirectory = resolveEventDirectory(state);
             if (state.latest_event_path) {
-                resultPath.textContent = `최근 이벤트: ${basename(state.latest_event_path)}`;
+                bindText(resultPath, 'events.latest', { name: basename(state.latest_event_path) });
             } else if (eventDirectory) {
-                resultPath.textContent = `저장 폴더: ${eventDirectory}`;
+                bindText(resultPath, 'events.folder', { dir: eventDirectory });
             } else {
-                resultPath.textContent = '감지 결과는 results/events 폴더에 저장됩니다.';
+                bindText(resultPath, 'events.savedHint');
             }
 
             if (state.status === 'processing') {
@@ -3348,24 +3433,22 @@
                 stopBtn.disabled = false;
                 recDot.classList.toggle('idle', isPaused);
                 if (isPaused) {
-                    progressText.textContent = '일시정지됨';
-                    setMissionState('일시정지됨', 'idle');
-                    statusLine.innerHTML = '일시정지 — 진행바를 드래그해 위치를 옮긴 뒤 재개할 수 있습니다.';
+                    bindText(progressText, 'progress.paused');
+                    setMissionState('mission.paused', 'idle');
+                    bindText(statusLine, 'status.paused');
                 } else if (!liveIsStream && !state.is_stream && Number(state.progress || 0) >= 99.9
                            && remainingAnalyses(state) > 0) {
                     // Playback reached the end while inference is still working
                     // through the sampled tail of the clip. The session stays
                     // "processing" until that backlog drains.
-                    progressText.textContent = '남은 스냅샷 분석 중';
-                    setMissionState('잔여 분석 중', 'active');
-                    statusLine.innerHTML =
-                        `재생 완료 · 남은 스냅샷 <span class="accent">${formatNumber(remainingAnalyses(state))}</span>장을 분석하고 있습니다.`;
+                    bindText(progressText, 'progress.draining');
+                    setMissionState('mission.draining', 'active');
+                    bindHtml(statusLine, 'status.draining', { n: accent(formatNumber(remainingAnalyses(state))) });
                 } else {
-                    progressText.textContent = '실시간 분석 중';
-                    setMissionState('실시간 분석 중', 'active');
-                    statusLine.innerHTML = (state.is_stream || liveIsStream)
-                        ? `실시간 스트림 수신 중 · <span class="accent">${formatNumber(state.analysis_interval_seconds || 0)}</span>초 간격 스냅샷 분석 수행 중.`
-                        : `원본 영상은 1배속 재생 중, <span class="accent">${formatNumber(state.analysis_interval_seconds || 0)}</span>초 간격 스냅샷 분석 수행 중.`;
+                    bindText(progressText, 'progress.live');
+                    setMissionState('mission.live', 'active');
+                    bindHtml(statusLine, (state.is_stream || liveIsStream) ? 'status.liveStream' : 'status.liveFile',
+                        { n: accent(formatNumber(state.analysis_interval_seconds || 0)) });
                 }
                 return;
             }
@@ -3384,22 +3467,22 @@
                     // capture never waited for inference, so say so instead of
                     // claiming a total that is still climbing.
                     const stillQueued = remainingAnalyses(state);
-                    progressText.textContent = stillQueued > 0
-                        ? '재생 완료 · 남은 스냅샷 분석 중'
-                        : '분석 완료 · 위치 이동/캡처 가능';
-                    setMissionState(stillQueued > 0 ? '잔여 분석 중' : '분석 완료', 'completed');
-                    statusLine.innerHTML = stillQueued > 0
-                        ? `재생 완료 · 남은 스냅샷 <span class="accent">${formatNumber(stillQueued)}</span>장을 분석하고 있습니다.`
-                        : `분석 완료 · 총 <span class="accent">${formatNumber(state.analysis_count || 0)}</span>회 · 진행바를 옮겨 재개하거나 캡처할 수 있습니다.`;
+                    bindText(progressText, stillQueued > 0 ? 'progress.playbackDraining' : 'progress.doneInteractive');
+                    setMissionState(stillQueued > 0 ? 'mission.draining' : 'mission.done', 'completed');
+                    if (stillQueued > 0) {
+                        bindHtml(statusLine, 'status.draining', { n: accent(formatNumber(stillQueued)) });
+                    } else {
+                        bindHtml(statusLine, 'status.doneInteractive', { n: accent(formatNumber(state.analysis_count || 0)) });
+                    }
                     return;
                 }
                 isProcessing = false;
                 updateAnalyzeButton();
                 stopBtn.disabled = true;
                 recDot.classList.add('idle');
-                progressText.textContent = '분석 완료';
-                setMissionState('분석 완료', 'completed');
-                statusLine.innerHTML = `분석 완료 · 총 <span class="accent">${formatNumber(state.analysis_count || 0)}</span>회 분석.`;
+                bindText(progressText, 'mission.done');
+                setMissionState('mission.done', 'completed');
+                bindHtml(statusLine, 'status.done', { n: accent(formatNumber(state.analysis_count || 0)) });
                 stopPolling();
                 if (runMode === 'auto') setTimeout(maybeProcessNextInQueue, 600);
                 return;
@@ -3410,9 +3493,9 @@
                 analyzeBtn.disabled = false;
                 stopBtn.disabled = true;
                 recDot.classList.add('idle');
-                progressText.textContent = '중지됨';
-                setMissionState('중지됨', 'stopped');
-                statusLine.textContent = '사용자 요청으로 분석을 중지했습니다.';
+                bindText(progressText, 'mission.stopped');
+                setMissionState('mission.stopped', 'stopped');
+                bindText(statusLine, 'status.stoppedByUser');
                 stopPolling();
                 return;
             }
@@ -3422,9 +3505,9 @@
                 analyzeBtn.disabled = false;
                 stopBtn.disabled = true;
                 recDot.classList.add('idle');
-                progressText.textContent = '오류';
-                setMissionState('오류', 'stopped');
-                statusLine.textContent = `분석 중 오류: ${state.message || '알 수 없는 오류'}`;
+                bindText(progressText, 'mission.error');
+                setMissionState('mission.error', 'stopped');
+                bindText(statusLine, 'status.analysisError', { msg: state.message || t('common.unknownError') });
                 stopPolling();
             }
         }
@@ -3517,10 +3600,18 @@
         let engineSettings = null;
 
         function formatSettingVal(rangeId, value) {
-            return rangeId === 'setJpegQuality'
-                ? String(Math.round(Number(value)))
-                : Number(value).toFixed(2);
+            return String(rangeId === 'setJpegQuality'
+                ? formatNumber(Math.round(Number(value)))
+                : formatNumber(value, 2));
         }
+        // Re-label the settings sliders from their current (possibly unsaved) values.
+        onLangChange(() => {
+            Object.entries(SETTINGS_RANGE_LABELS).forEach(([rangeId, valId]) => {
+                const range = document.getElementById(rangeId);
+                const label = document.getElementById(valId);
+                if (range && label && label.textContent !== '—') label.textContent = formatSettingVal(rangeId, range.value);
+            });
+        });
 
         function bindSettingRangeLabels() {
             Object.entries(SETTINGS_RANGE_LABELS).forEach(([rangeId, valId]) => {
@@ -3561,11 +3652,9 @@
             const isCpu = String(s.device || '').toLowerCase() !== 'cuda';
             cpuAllowSahi.disabled = !isCpu;
             cpuAllowVlm.disabled = !isCpu;
-            cpuForceNote.textContent = isCpu
-                ? 'CPU 모드입니다. 켜면 다음 분석부터 해당 레이어가 동작합니다(느려짐 주의).'
-                : 'GPU(CUDA) 모드라 모든 레이어가 이미 동작 중입니다. 이 옵션은 CPU에서만 의미가 있습니다.';
+            bindText(cpuForceNote, isCpu ? 'settings.cpuNoteCpu' : 'settings.cpuNoteGpu');
 
-            settingsDeviceNote.textContent = `실행 디바이스: ${String(s.device || '—').toUpperCase()}`;
+            bindText(settingsDeviceNote, 'settings.device', { d: String(s.device || '—').toUpperCase() });
         }
 
         function gatherSettingsForm() {
@@ -3587,12 +3676,12 @@
         async function openSettingsModal() {
             const res = await ipcRenderer.invoke('get-engine-settings');
             if (!res || res.status !== 'ok' || !res.settings) {
-                statusLine.textContent = `설정을 불러오지 못했습니다: ${res && res.msg ? res.msg : '엔진 응답 없음'}`;
+                bindText(statusLine, 'status.settingsLoadFail', { msg: res && res.msg ? res.msg : t('common.noResponse') });
                 return;
             }
             engineSettings = res.settings;
             fillSettingsForm(engineSettings);
-            settingsFootNote.textContent = '변경 즉시 실행 중인 분석에도 반영됩니다.';
+            bindText(settingsFootNote, 'settings.footNote');
             settingsModal.classList.add('open');
         }
 
@@ -3602,17 +3691,16 @@
 
         async function saveSettingsModal() {
             const payload = gatherSettingsForm();
-            const prevText = settingsSaveBtn.textContent;
             settingsSaveBtn.disabled = true;
-            settingsSaveBtn.textContent = '저장 중…';
+            bindText(settingsSaveBtn, 'settings.saving');
 
             const res = await ipcRenderer.invoke('save-engine-settings', payload);
 
             settingsSaveBtn.disabled = false;
-            settingsSaveBtn.textContent = prevText;
+            bindText(settingsSaveBtn, 'settings.save');
 
             if (!res || res.status !== 'ok' || !res.settings) {
-                settingsFootNote.textContent = `저장 실패: ${res && res.msg ? res.msg : '엔진 오류'}`;
+                bindText(settingsFootNote, 'settings.saveFail', { msg: res && res.msg ? res.msg : t('common.engineError') });
                 return;
             }
 
@@ -3621,12 +3709,12 @@
             const iv = Number(res.settings.default_interval_seconds);
             if (!Number.isNaN(iv)) {
                 intervalRange.value = iv;
-                intervalValue.textContent = `${iv}s`;
-                if (!isProcessing) samplingMeta.textContent = `${iv}초`;
+                bindText(intervalValue, 'unit.seconds', { n: formatNumber(iv) });
+                if (!isProcessing) bindText(samplingMeta, 'unit.seconds', { n: formatNumber(iv) });
                 saveSettings();
             }
             closeSettingsModal();
-            statusLine.textContent = '설정을 저장했습니다. (즉시 적용 · 다음 분석부터 간격 반영)';
+            bindText(statusLine, 'status.settingsSaved');
         }
 
         // ============ Snapshot tab ============
@@ -3682,27 +3770,27 @@
                 watchFolderPath.classList.remove('empty');
                 watchStatusDot.classList.add('on');
             } else {
-                watchFolderPath.textContent = '선택되지 않음';
+                bindText(watchFolderPath, 'watch.notSelected');
                 watchFolderPath.classList.add('empty');
                 watchStatusDot.classList.remove('on');
             }
         }
 
         function updateQueueBadge() {
-            queueBadge.textContent = `대기열 ${pendingQueue.length}`;
+            bindText(queueBadge, 'watch.queue', { n: formatNumber(pendingQueue.length) });
             queueBadge.classList.toggle('has-items', pendingQueue.length > 0);
         }
 
         function updateAnalyzeButton() {
             if (runMode === 'photo') {
                 analyzeBtn.disabled = true;
-                analyzeBtn.title = '사진 분석 모드 — 캡처 스냅샷의 "불러오기"로 이미지를 분석합니다';
+                bindAttr(analyzeBtn, 'title', 'analyze.titlePhoto');
             } else if (runMode === 'auto') {
                 analyzeBtn.disabled = true;
-                analyzeBtn.title = '자동 모드 — 폴더에 새 영상이 들어오면 자동으로 분석됩니다';
+                bindAttr(analyzeBtn, 'title', 'analyze.titleAuto');
             } else if (runMode === 'stream') {
                 analyzeBtn.disabled = isProcessing || !engineStatus.classList.contains('ready');
-                analyzeBtn.title = '스트림 모드 — 스트리밍 주소를 입력한 뒤 분석을 시작합니다';
+                bindAttr(analyzeBtn, 'title', 'analyze.titleStream');
             } else {
                 analyzeBtn.disabled = isProcessing || !engineStatus.classList.contains('ready');
                 analyzeBtn.title = '';
@@ -3713,8 +3801,7 @@
             modeToggle.querySelectorAll('.mode-opt').forEach((b) => {
                 b.classList.toggle('active', b.dataset.mode === runMode);
             });
-            const modeTagMap = { photo: '사진 분석', auto: '자동 모드', stream: '스트림 모드', manual: '수동 모드' };
-            runModeTag.textContent = modeTagMap[runMode] || '수동 모드';
+            bindText(runModeTag, ['photo', 'auto', 'stream'].includes(runMode) ? `modeTag.${runMode}` : 'modeTag.manual');
             // The "불러오기" button only exists in photo mode.
             loadImageBtn.style.display = runMode === 'photo' ? 'inline-flex' : 'none';
 
@@ -3730,9 +3817,9 @@
                 stopPolling();
                 resetAnalysisUI();
                 stopBtn.disabled = true;
-                setMissionState('사진 분석 대기', 'idle');
+                setMissionState('mission.photoIdle', 'idle');
                 if (!initial) {
-                    statusLine.textContent = '사진 분석 모드 — 캡처 스냅샷의 "불러오기"로 이미지를 선택하면 즉시 분석합니다.';
+                    bindText(statusLine, 'status.photoMode');
                 }
                 updateAnalyzeButton();
                 return;
@@ -3746,7 +3833,7 @@
                 updateQueueBadge();
                 streamStatusDot.classList.toggle('on', !!streamUrlInput.value.trim());
                 if (!initial) {
-                    statusLine.textContent = '스트림 모드 — 스트리밍 주소를 입력하고 분석 시작을 누르세요.';
+                    bindText(statusLine, 'status.streamMode');
                 }
                 updateAnalyzeButton();
                 return;
@@ -3762,12 +3849,14 @@
                     if (response.status === 'ok') {
                         const existing = response.existing_count || 0;
                         const newCandidates = existing - [...processedSet].filter((p) => p.startsWith(watchFolder)).length;
-                        statusLine.innerHTML = `자동 감시 ${initial ? '복원' : '시작'} — <span class="accent">${escapeHtml(watchFolder)}</span> · 폴더 내 ${existing}개 중 미처리 후보 ${Math.max(0, newCandidates)}개`;
+                        bindHtml(statusLine, initial ? 'status.autoWatchRestored' : 'status.autoWatch', {
+                            folder: accent(escapeHtml(watchFolder)), total: formatNumber(existing), n: formatNumber(Math.max(0, newCandidates)),
+                        });
                     } else {
-                        statusLine.textContent = `감시 시작 실패: ${response.msg || '알 수 없는 오류'}`;
+                        bindText(statusLine, 'status.watchFail', { msg: response.msg || t('common.unknownError') });
                     }
                 } else if (!initial) {
-                    statusLine.textContent = '자동 모드 — 먼저 감시할 폴더를 선택해 주세요.';
+                    bindText(statusLine, 'status.autoPickFolder');
                 }
             } else {
                 watchRow.classList.remove('show');
@@ -3775,7 +3864,7 @@
                 pendingQueue.length = 0;
                 updateQueueBadge();
                 if (!initial) {
-                    statusLine.textContent = '수동 모드 — 분석 시작 버튼으로 영상을 직접 선택하세요.';
+                    bindText(statusLine, 'status.manualMode');
                 }
             }
             updateAnalyzeButton();
@@ -3784,9 +3873,9 @@
         function beginAnalysisUI(response, source) {
             const isStream = source === 'stream';
             selectedVideo.textContent = isStream
-                ? (response.selected_path || '스트림')
+                ? (response.selected_path || t('stream.default'))
                 : basename(response.selected_path);
-            samplingMeta.textContent = `${response.analysis_interval_seconds || intervalRange.value}초`;
+            bindText(samplingMeta, 'unit.seconds', { n: formatNumber(response.analysis_interval_seconds || intervalRange.value) });
             profileMeta.textContent = response.analysis_profile || profileSelect.value;
 
             resetLiveVideo();
@@ -3812,23 +3901,23 @@
             snapshotImage.removeAttribute('src');
             analysisImage.removeAttribute('src');
             resetImageTags();
-            recentEvents.innerHTML = '<div class="empty">이벤트 대기 중...</div>';
-            snapshotTimestamp.textContent = '첫 스냅샷을 기다리는 중입니다.';
-            resultPath.textContent = '감지 결과는 results/events 폴더에 저장됩니다.';
+            renderEventsEmpty('events.waiting');
+            bindText(snapshotTimestamp, 'snap.waitingFirst');
+            bindText(resultPath, 'events.savedHint');
 
             isProcessing = true;
             analyzeBtn.disabled = true;
             stopBtn.disabled = false;
             recDot.classList.remove('idle');
-            setMissionState(source === 'auto' ? '자동 분석 중' : '실시간 분석 중', 'active');
+            setMissionState(source === 'auto' ? 'mission.auto' : 'mission.live', 'active');
             if (source === 'auto') {
-                statusLine.innerHTML = `자동 분석 시작 — <span class="accent">${escapeHtml(basename(response.selected_path))}</span>`;
+                bindHtml(statusLine, 'status.autoStart', { name: accent(escapeHtml(basename(response.selected_path))) });
             } else if (isStream) {
-                statusLine.innerHTML = `스트림 연결 중 — <span class="accent">${escapeHtml(response.selected_path || '')}</span> · 실시간 영상과 함께 분석을 시작합니다.`;
+                bindHtml(statusLine, 'status.streamConnecting', { url: accent(escapeHtml(response.selected_path || '')) });
             } else {
-                statusLine.textContent = '원본 영상 재생과 함께 스냅샷 분석을 시작합니다.';
+                bindText(statusLine, 'status.fileStart');
             }
-            progressText.textContent = '분석 시작';
+            bindText(progressText, 'progress.start');
             startPolling();
         }
 
@@ -3848,7 +3937,7 @@
             });
 
             if (!response || response.status !== 'accepted') {
-                statusLine.textContent = `자동 분석 실패 (${basename(next)}): ${response?.msg || '알 수 없는 오류'}`;
+                bindText(statusLine, 'status.autoFail', { name: basename(next), msg: response?.msg || t('common.unknownError') });
                 setTimeout(maybeProcessNextInQueue, 800);
                 return;
             }
@@ -3861,7 +3950,7 @@
         // ============ Events ============
         ipcRenderer.on('engine-ready', () => {
             setEngineLed('ready');
-            statusLine.textContent = '엔진 준비가 완료되었습니다. 드론 영상을 선택해 주세요.';
+            bindText(statusLine, 'engine.ready');
             // If auto mode + queued items waiting, kick off
             if (runMode === 'auto') maybeProcessNextInQueue();
         });
@@ -3875,10 +3964,10 @@
             analyzeBtn.disabled = true;
             stopBtn.disabled = true;
             const reason = detail ? ` — ${detail}` : '';
-            statusLine.textContent = `Python 엔진이 종료되었습니다. 코드: ${code}${reason}`;
+            bindText(statusLine, 'engine.exited', { code, reason });
             setEngineBanner(detail
-                ? `AI 엔진이 종료되었습니다: ${detail}`
-                : 'AI 엔진이 예기치 않게 종료되었습니다. 앱을 재시작해 주세요.');
+                ? t('engine.exitedDetail', { detail })
+                : t('engine.exitedUnexpected'));
             stopPolling();
         });
 
@@ -3890,7 +3979,7 @@
 
             pendingQueue.push(info.path);
             updateQueueBadge();
-            lastDetected.textContent = `최근 감지: ${basename(info.path)}`;
+            bindText(lastDetected, 'watch.lastDetected', { name: basename(info.path) });
             lastDetected.title = info.path;
 
             pushAutoToast(info.path);
@@ -3903,8 +3992,8 @@
             node.innerHTML = `
                 <div class="toast-bar" style="background: var(--accent)"></div>
                 <div>
-                    <div class="toast-title">새 영상 감지</div>
-                    <div class="toast-body">${escapeHtml(basename(filePath))}<br>자동 분석 큐에 추가했습니다.</div>
+                    <div class="toast-title">${escapeHtml(t('toast.newVideo'))}</div>
+                    <div class="toast-body">${escapeHtml(basename(filePath))}<br>${escapeHtml(t('toast.queued'))}</div>
                 </div>
             `;
             toastStack.appendChild(node);
@@ -3935,7 +4024,7 @@
         });
 
         selectFolderBtn.addEventListener('click', async () => {
-            const folder = await ipcRenderer.invoke('select-folder');
+            const folder = await ipcRenderer.invoke('select-folder', t('watch.dialogTitle'));
             if (!folder) return;
 
             if (watchFolder && watchFolder !== folder) {
@@ -3952,9 +4041,9 @@
                 const response = await ipcRenderer.invoke('start-folder-watch', folder);
                 if (response.status === 'ok') {
                     const existing = response.existing_count || 0;
-                    statusLine.innerHTML = `감시 시작 — <span class="accent">${escapeHtml(folder)}</span> · 폴더 내 ${existing}개 영상 검사 시작 (이미 분석한 파일은 자동 제외)`;
+                    bindHtml(statusLine, 'status.watchStart', { folder: accent(escapeHtml(folder)), n: formatNumber(existing) });
                 } else {
-                    statusLine.textContent = `감시 시작 실패: ${response.msg || '알 수 없는 오류'}`;
+                    bindText(statusLine, 'status.watchFail', { msg: response.msg || t('common.unknownError') });
                 }
             }
         });
@@ -3965,7 +4054,7 @@
             if (runMode === 'stream') {
                 const url = streamUrlInput.value.trim();
                 if (!url) {
-                    statusLine.textContent = '스트리밍 주소를 입력해 주세요.';
+                    bindText(statusLine, 'status.streamUrlRequired');
                     streamUrlInput.focus();
                     return;
                 }
@@ -3976,7 +4065,7 @@
                     analysis_profile: profileSelect.value,
                 });
                 if (!streamResponse || streamResponse.status !== 'accepted') {
-                    statusLine.textContent = `스트림 시작 실패: ${streamResponse?.msg || '알 수 없는 오류'}`;
+                    bindText(statusLine, 'status.streamFail', { msg: streamResponse?.msg || t('common.unknownError') });
                     return;
                 }
                 beginAnalysisUI(streamResponse, 'stream');
@@ -3989,12 +4078,12 @@
             });
 
             if (!response) {
-                statusLine.textContent = '영상 선택을 취소했습니다.';
+                bindText(statusLine, 'status.selectCancelled');
                 return;
             }
 
             if (response.status !== 'accepted') {
-                statusLine.textContent = `분석 시작 실패: ${response.msg || '알 수 없는 오류'}`;
+                bindText(statusLine, 'status.startFail', { msg: response.msg || t('common.unknownError') });
                 return;
             }
 
@@ -4007,7 +4096,7 @@
             const icPlay = pauseBtn.querySelector('.ic-play');
             if (icPause) icPause.style.display = paused ? 'none' : 'block';
             if (icPlay) icPlay.style.display = paused ? 'block' : 'none';
-            pauseBtn.title = paused ? '재개' : '일시정지';
+            bindAttr(pauseBtn, 'title', paused ? 'live.resume' : 'live.pause');
             // Capture is only meaningful on a held (paused) frame.
             captureBtn.disabled = !(paused && pauseBtn.style.display !== 'none');
         }
@@ -4037,9 +4126,9 @@
             captureBtn.disabled = true;
             const res = await ipcRenderer.invoke('capture-frame-analysis');
             if (res && res.status === 'ok') {
-                statusLine.textContent = '현재 프레임을 캡처해 분석을 시작했습니다.';
+                bindText(statusLine, 'status.captureOk');
             } else {
-                statusLine.textContent = `캡처 실패: ${(res && res.msg) || '알 수 없는 오류'}`;
+                bindText(statusLine, 'status.captureFail', { msg: (res && res.msg) || t('common.unknownError') });
             }
             // Re-enable only if still paused (poll will also keep it in sync).
             captureBtn.disabled = !isPaused;
@@ -4058,8 +4147,8 @@
             resetImageTags();  // photo mode has no capture sequence
             imagePair.classList.add('is-waiting');
             snapshotProgress.hidden = true;  // capture progress is a video-mode concept
-            snapshotTimestamp.textContent = `${basename(picked.path)} · 분석 중…`;
-            statusLine.textContent = '이미지를 분석하고 있습니다…';
+            bindText(snapshotTimestamp, 'snap.analyzing', { name: basename(picked.path) });
+            bindText(statusLine, 'status.imageAnalyzing');
             loadImageBtn.disabled = true;
 
             const res = await ipcRenderer.invoke('analyze-image', picked.path, profileSelect.value);
@@ -4068,7 +4157,7 @@
             loadImageBtn.disabled = false;
             if (!res || res.status !== 'ok') {
                 snapshotTimestamp.textContent = basename(picked.path);
-                statusLine.textContent = `이미지 분석 실패: ${(res && res.msg) || '알 수 없는 오류'}`;
+                bindText(statusLine, 'status.imageFail', { msg: (res && res.msg) || t('common.unknownError') });
                 return;
             }
 
@@ -4079,16 +4168,16 @@
             currentVehicles.textContent = vehicles;
             hudCounts.textContent = `👤 ${persons} · 🚗 ${vehicles}`;
             setRisk(res.risk_level || 'clear');
-            riskSummary.textContent = res.risk_summary || '현재 감지된 사람이나 차량이 없습니다.';
-            snapshotTimestamp.textContent = `${basename(picked.path)} · 분석 완료`;
-            statusLine.innerHTML = `사진 분석 완료 · 사람 <span class="accent">${persons}</span> · 차량 <span class="accent">${vehicles}</span>`;
+            bindText(riskSummary, riskSummaryKey(res.risk_level));
+            bindText(snapshotTimestamp, 'snap.analyzed', { name: basename(picked.path) });
+            bindHtml(statusLine, 'status.photoDone', { p: accent(formatNumber(persons)), v: accent(formatNumber(vehicles)) });
         });
 
         // Double-click the Hanwha logo to quit the program.
         const brandLogo = document.querySelector('.brand-logo');
         if (brandLogo) {
             brandLogo.style.cursor = 'pointer';
-            brandLogo.title = '더블클릭하면 프로그램을 종료합니다';
+            bindAttr(brandLogo, 'title', 'app.quitHint');
             brandLogo.addEventListener('dblclick', () => ipcRenderer.invoke('quit-app'));
         }
 
@@ -4101,7 +4190,7 @@
             const pct = `${(fraction * 100).toFixed(1)}%`;
             progressFill.style.width = pct;
             progressKnob.style.left = pct;
-            progressPercent.textContent = `${Math.round(fraction * 100)}%`;
+            progressPercent.textContent = fmtPercent(fraction * 100);
         }
 
         async function commitSeek(fraction) {
@@ -4144,23 +4233,21 @@
                 updateQueueBadge();
                 watchRow.classList.add('show');
                 updateWatchFolderUI();
-                runModeTag.textContent = '자동 모드';
+                bindText(runModeTag, 'modeTag.auto');
             }
             updateAnalyzeButton();
 
             const response = await ipcRenderer.invoke('stop-video-analysis');
             if (response.status === 'ok') {
-                statusLine.textContent = runMode === 'auto'
-                    ? '분석 중지 — 대기열을 비웠습니다. 새 영상이 도착하면 다시 분석합니다.'
-                    : '분석을 중지하고 화면을 초기화했습니다.';
+                bindText(statusLine, runMode === 'auto' ? 'status.stoppedAuto' : 'status.stoppedReset');
             } else {
-                statusLine.textContent = `중지 요청 실패: ${response.msg || '알 수 없는 오류'}`;
+                bindText(statusLine, 'status.stopFail', { msg: response.msg || t('common.unknownError') });
             }
         });
 
         intervalRange.addEventListener('input', () => {
-            intervalValue.textContent = `${intervalRange.value}s`;
-            if (!isProcessing) samplingMeta.textContent = `${intervalRange.value}초`;
+            bindText(intervalValue, 'unit.seconds', { n: formatNumber(intervalRange.value) });
+            if (!isProcessing) bindText(samplingMeta, 'unit.seconds', { n: formatNumber(intervalRange.value) });
         });
 
         profileSelect.addEventListener('change', () => {
@@ -4170,12 +4257,12 @@
         openEventFolderBtn.addEventListener('click', async () => {
             const target = resolveEventDirectory(latestState);
             if (!target) {
-                statusLine.textContent = '열 수 있는 저장 폴더가 아직 없습니다.';
+                bindText(statusLine, 'status.noFolder');
                 return;
             }
             const response = await ipcRenderer.invoke('open-path', target);
             if (response.status !== 'ok') {
-                statusLine.textContent = `폴더 열기 실패: ${response.msg || '알 수 없는 오류'}`;
+                bindText(statusLine, 'status.openFolderFail', { msg: response.msg || t('common.unknownError') });
             }
         });
 
@@ -4191,8 +4278,8 @@
             cell.addEventListener('click', () => {
                 const img = cell.querySelector('img');
                 if (!img || !img.src) return;
-                const label = snapshotTimestamp.textContent || '스냅샷';
-                const caption = `${cell.dataset.cell === 'annotated' ? '분석 결과' : '원본 스냅샷'} / ${label}`;
+                const label = snapshotTimestamp.textContent || t('snap.fallback');
+                const caption = `${t(cell.dataset.cell === 'annotated' ? 'snap.resultAlt' : 'snap.rawAlt')} / ${label}`;
                 openPreviewModal(img.src, caption);
             });
         });
@@ -4202,9 +4289,9 @@
         const viewTitleEl = document.getElementById('viewTitle');
         const viewDescEl = document.getElementById('viewDesc');
         const VIEW_META = {
-            dashboard: { title: '대시보드', desc: '현장 관제 시스템 개요' },
-            live:      { title: '실시간 관제', desc: '드론 영상 실시간 탐지 및 분석' },
-            events:    { title: '이벤트 아카이브', desc: '위험 감지 이벤트 기록 및 상세 조회' },
+            dashboard: { title: 'nav.dashboard', desc: 'view.dashboard.desc' },
+            live:      { title: 'nav.live',      desc: 'view.live.desc' },
+            events:    { title: 'nav.events',    desc: 'view.events.desc' },
         };
 
         function switchView(view) {
@@ -4216,8 +4303,8 @@
                 p.classList.toggle('active', p.dataset.viewPanel === view);
             });
             const meta = VIEW_META[view];
-            if (viewTitleEl) viewTitleEl.textContent = meta.title;
-            if (viewDescEl) viewDescEl.textContent = meta.desc;
+            bindText(viewTitleEl, meta.title);
+            bindText(viewDescEl, meta.desc);
             if (contentScroll) contentScroll.scrollTo({ top: 0 });
         }
 
@@ -4255,8 +4342,7 @@
         function tickClock() {
             if (!viewClockEl) return;
             const d = new Date();
-            const p = (n) => String(n).padStart(2, '0');
-            viewClockEl.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+            viewClockEl.textContent = fmtTime(d);
         }
         tickClock();
         setInterval(tickClock, 1000);
@@ -4343,10 +4429,12 @@
         bindSettingRangeLabels();
 
         // ============ Init ============
-        intervalValue.textContent = `${intervalRange.value}s`;
-        samplingMeta.textContent = `${intervalRange.value}초`;
+        bindText(intervalValue, 'unit.seconds', { n: formatNumber(intervalRange.value) });
+        bindText(samplingMeta, 'unit.seconds', { n: formatNumber(intervalRange.value) });
         profileMeta.textContent = profileSelect.value;
         setSnapshotView('split');
+        setMissionState('mission.idle', 'idle');
+        bindText(lastDetected, 'watch.lastDetected', { name: '—' });
         loadSettings();
         updateQueueBadge();
         applyMode(true);

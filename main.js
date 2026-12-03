@@ -423,10 +423,10 @@ ipcMain.handle('open-path', async (_, targetPath) => {
 });
 
 // ===== Watch folder IPC =====
-ipcMain.handle('select-folder', async () => {
+ipcMain.handle('select-folder', async (_, title) => {
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
         properties: ['openDirectory'],
-        title: '감시할 폴더 선택',
+        title: (typeof title === 'string' && title) || '감시할 폴더 선택',
     });
     if (canceled || filePaths.length === 0) return null;
     return filePaths[0];
