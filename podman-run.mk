@@ -58,7 +58,7 @@ endef
 
 .PHONY: podman-ui-build podman-ui-rebuild _podman-ui-image _podman-ui-start podman-up podman-start podman-dev podman-up-debug \
         _podman-pod podman-down podman-logs podman-ui-logs podman-status podman-screenshot \
-        podman-ui-shell podman-node-check podman-npm-install podman-node-modules-reset podman-engine podman-engine-fg podman-app-host \
+        podman-ui-shell podman-node-check podman-npm-install podman-npm-update podman-setup podman-node-modules-reset podman-engine podman-engine-fg podman-app-host \
         podman-stop podman-exec podman-debug-script podman-run
 
 ##@ Podman full stack (engine + Electron UI)
@@ -141,6 +141,22 @@ podman-npm-install: _podman-ui-image ## npm ci into the mounted node_modules (af
 	$(if $(findstring /,$(NODE_MODULES)),@mkdir -p "$(NODE_MODULES)")
 	$(PODMAN) run --rm -v "$(CURDIR)":/app:Z $(NODE_MOUNT) -w /app $(UI_IMAGE) \
 	  npm ci --no-audit --no-fund
+
+# Runs in the plain Node base image, not the UI image: building the UI image
+# runs `npm ci`, which fails while package-lock.json is out of sync with
+# package.json — the exact state this target exists to fix. Extra arguments go
+# through PKG, e.g. make podman-npm-update PKG="-D some-package".
+NODE_IMAGE ?= docker.io/library/node:$(NODE_VERSION)-bookworm-slim
+PKG        ?=
+
+podman-npm-update: ## npm install in podman: syncs package-lock.json + node_modules (PKG="..." to add packages)
+	$(if $(findstring /,$(NODE_MODULES)),@mkdir -p "$(NODE_MODULES)")
+	$(PODMAN) run --rm -v "$(CURDIR)":/app:Z $(NODE_MOUNT) -w /app $(NODE_IMAGE) \
+	  npm install --no-audit --no-fund $(PKG)
+	@git diff --quiet -- package.json package-lock.json 2>/dev/null \
+	  || echo "package.json / package-lock.json changed: commit them, then run 'make podman-ui-build'"
+
+podman-setup: podman-npm-update podman-ui-build podman-build hooks ## First-time setup with podman only: Node deps, both images, git hooks
 
 podman-node-modules-reset: ## Remove the node_modules volume (re-seeded on next run)
 	$(if $(findstring /,$(NODE_MODULES)),rm -rf "$(NODE_MODULES)",-$(PODMAN) volume rm -f $(NODE_MODULES))

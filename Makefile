@@ -25,6 +25,13 @@ endif
 PIP := $(PY) -m pip
 NPM ?= npm
 
+# Node targets (install-node, start, dev) run on the host when npm is
+# installed; otherwise they run the same thing in podman (UI viewed in the
+# browser via noVNC).
+#   make start RUNTIME=podman   force podman even with Node installed
+#   make start RUNTIME=host     force the host (fails without Node)
+RUNTIME ?= $(if $(shell command -v $(NPM) 2>/dev/null),host,podman)
+
 ENGINE_PORT := 5555
 
 # ------------------------------------------------------------ train params ---
@@ -75,16 +82,15 @@ install: install-py install-node ## Install all dependencies
 install-py: $(PY) ## Install Python deps from requirements-python.txt
 	$(PIP) install -r requirements-python.txt
 
-install-node: ## Install Electron / zeromq deps
+install-node: ## Install Node deps (host npm, or podman if Node is missing)
+ifeq ($(RUNTIME),podman)
+	@echo "npm not found on host (or RUNTIME=podman): running npm install in podman"
+	@$(MAKE) --no-print-directory podman-npm-update
+else
 	$(NPM) install
+endif
 
 ##@ Run
-# start/dev run on the host when npm is installed; otherwise they run the same
-# thing in podman (engine + UI in a pod, UI viewed in the browser via noVNC).
-#   make start RUNTIME=podman   force podman even with Node installed
-#   make start RUNTIME=host     force the host (fails without Node)
-RUNTIME ?= $(if $(shell command -v $(NPM) 2>/dev/null),host,podman)
-
 start: ## Build and launch the app (host npm, or podman if Node is missing)
 ifeq ($(RUNTIME),podman)
 	@echo "npm not found on host (or RUNTIME=podman): running in podman"

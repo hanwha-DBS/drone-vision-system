@@ -1,5 +1,126 @@
 # drone-vision-system
 
+Desktop app for detecting people and vehicles in drone video. It has two parts:
+
+- **Engine** ([`engine.py`](engine.py)): Python with PyTorch and Ultralytics. It loads
+  the detection models and analyzes video, and listens for requests on ZeroMQ port 5555.
+- **UI** ([`src/`](src/)): an Electron app in TypeScript. It starts the engine (or
+  connects to one that is already running) and shows the results.
+
+## Getting started
+
+You can run the project in two ways:
+
+| | What you install | Best for |
+| --- | --- | --- |
+| **A. Podman** (recommended on macOS) | Git and Podman only | Running and developing without installing Python or Node |
+| **B. Native** | Git, Python 3.11, Node.js 22 | Using a GPU, or debugging the app directly |
+
+Both use the same commands: `make start` to run the app and `make dev` to develop
+with hot reload. If Node is not installed, `make` uses podman automatically.
+
+### 1. Clone and enable the git hooks
+
+```sh
+git clone <repo-url> drone-vision-system
+cd drone-vision-system
+make hooks     # version bump + tag on each commit (see Versioning below)
+```
+
+The detection weights the engine uses (`yolov8l.pt`, `yolov8m.pt`, `yolov8n.pt`,
+`rtdetr-l.pt`) are in the repository, so you don't download anything else.
+
+### 2A. Run with podman
+
+1. Install Podman Desktop or the `podman` CLI from <https://podman.io>.
+2. Create and start the podman VM. You only do this once per machine. The app
+   needs about 6 GB of memory; the two images use about 4 GB of disk.
+
+   ```sh
+   podman machine init --cpus 8 --memory 6144
+   podman machine start
+   ```
+
+   After a reboot, run only `podman machine start`.
+3. Set up the project:
+
+   ```sh
+   make podman-setup
+   ```
+
+   This runs `npm install` in a Node container, which fills the `node_modules`
+   volume and brings `package-lock.json` in sync with `package.json`. Then it builds
+   the two images, `drone-vision-ui` (Node, Electron) and `drone-vision-test`
+   (Python, CPU PyTorch), and enables the git hooks. It takes several minutes the
+   first time. If it reports that `package-lock.json` changed, commit that file.
+4. Start the app:
+
+   ```sh
+   make start
+   ```
+
+   Later runs start in seconds. (`make start` also builds any missing image, so
+   step 3 is optional, but it catches a stale lockfile first.)
+5. The UI opens in your browser at
+   <http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=scale>. If it doesn't open,
+   paste that address into your browser. Wait until the header shows
+   **Engine · Ready** before starting an analysis.
+6. Stop everything with:
+
+   ```sh
+   make podman-down
+   ```
+
+Good to know:
+
+- Videos and images you open must be inside your home folder. Podman shares only
+  `$HOME` with the containers, read-only. Use `make start MEDIA_DIR=/other/folder`
+  to share a different folder.
+- Results (saved event images) go to `results/` in the repository.
+- Podman runs the engine on the CPU, so it is slower than a GPU machine. The heavy
+  model stages (SAHI and VLM verification) are turned off automatically on CPU.
+- For development, use `make dev` instead of `make start`. Edits in `src/` reload the
+  app; see [Desktop app](#desktop-app-electron--typescript) below.
+- Logs: `make podman-logs` (engine) and `make podman-ui-logs` (Electron).
+- After `git pull`, if `package.json` or `requirements-python.txt` changed, rebuild
+  the images: `make podman-ui-build podman-build`, then run `make podman-npm-install`.
+- To add or upgrade a Node package without Node installed, run
+  `make podman-npm-update PKG="some-package"` (or `PKG="-D some-package"` for a dev
+  dependency). Then commit `package.json` and `package-lock.json`. `make install-node`
+  also runs `npm install` in podman when Node is missing.
+
+### 2B. Run natively
+
+1. Install Python 3.11 and Node.js 22 (22.12 or newer).
+2. Install the dependencies:
+
+   ```sh
+   make setup     # creates .venv, installs Python and Node packages, enables hooks
+   ```
+
+   `requirements-python.txt` installs the default PyTorch build for your platform.
+   For an NVIDIA GPU, install the CUDA build of `torch` and `torchvision` into
+   `.venv` first (see <https://pytorch.org/get-started/locally/>).
+3. On macOS or Linux, activate the virtualenv. The app starts the engine with the
+   `python` it finds on your `PATH`. On Windows it uses `.venv` automatically.
+
+   ```sh
+   source .venv/bin/activate
+   ```
+
+4. Start the app:
+
+   ```sh
+   make start     # build and run
+   make dev       # or: run with hot reload
+   ```
+
+   A desktop window opens and the app starts the engine itself. The first start
+   takes longer while PyTorch and the models load.
+
+If the engine fails with "Address in use", an older engine is still holding port
+5555. Run `make kill-engine` and start again.
+
 ## Desktop app (Electron + TypeScript)
 
 The UI is an Electron app written in TypeScript and built with
@@ -79,7 +200,9 @@ Related targets:
 | Target | What it does |
 | --- | --- |
 | `make podman-node-check` | Type-checks and builds the app, and loads the `zeromq` native module |
-| `make podman-npm-install` | Runs `npm ci` into the mounted `node_modules` (after `package.json` / lock changes) |
+| `make podman-npm-install` | Runs `npm ci` into the mounted `node_modules`: installs exactly what `package-lock.json` lists |
+| `make podman-npm-update` | Runs `npm install` in a plain Node container: updates `package-lock.json` and `node_modules` (`PKG="..."` adds packages) |
+| `make podman-setup` | First-time setup: `podman-npm-update`, both images, git hooks |
 | `make podman-node-modules-reset` | Removes the volume or folder; it is filled again on the next run |
 
 After changing dependencies, rebuild the image (`make podman-ui-build`) and either run
