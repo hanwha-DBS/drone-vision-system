@@ -1,0 +1,28 @@
+# Engine PC — engine.py. Copy to configs/engine.yaml on the engine PC.
+# Environment overrides: ENGINE_CONFIG (file path), ENGINE_BIND, ENGINE_PORT,
+# ENGINE_AUTH_TOKEN, ENGINE_CURVE_SECRET_KEY ("off" disables encryption).
+# Detection settings (thresholds, models, …) stay in configs/runtime_detector.json
+# and are edited from the app's Settings screen.
+
+server:
+  # 127.0.0.1 = only this PC. 0.0.0.0 = accept desktops on other PCs (then
+  # set auth_token, and ideally curve_secret_key, and firewall the port).
+  bind: 127.0.0.1
+  port: 5555
+  # Shared secret every request must carry (desktop.yaml engine.auth_token).
+  # Generate one with:  python -c "import secrets; print(secrets.token_urlsafe(32))"
+  auth_token: ""
+  # CurveZMQ encryption. Generate with:  python engine.py --gen-keys
+  # (or make engine-keys) and give the public key to each desktop.
+  curve_secret_key: ""
+
+storage:
+  # Files uploaded by desktops whose videos aren't on shared storage.
+  upload_dir: results/uploads
+  upload_ttl_hours: 24          # delete uploads older than this
+  upload_max_gb: 20             # and keep the folder under this size
+  max_file_gb: 16               # largest single upload accepted
+  # Folders desktops may read files from (event images). The event
+  # save_directory from runtime_detector.json is always included.
+  readable_dirs:
+    - results

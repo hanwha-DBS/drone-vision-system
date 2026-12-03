@@ -1,0 +1,39 @@
+# Desktop PC — Electron app (src/main). Copy to configs/desktop.yaml, or just
+# use Settings → Connection in the app: it writes configs/desktop.yaml.
+# Environment variables override single keys at run time (never saved):
+#   UI_URL, ENGINE_HOST, ENGINE_PORT, ENGINE_EXTERNAL=1 (= spawn: never),
+#   ENGINE_AUTH_TOKEN, ENGINE_SERVER_PUBLIC_KEY, DESKTOP_CONFIG (file path)
+
+ui:
+  # Web server that serves the UI (configs/web.yaml on that PC). Empty = use
+  # the UI bundled with this app. If the server is unreachable, or was built
+  # for a different app version, the bundled UI is used and a notice shown.
+  url: ""                       # e.g. https://ui-server.local:8443/
+  # Plain http:// is refused for anything but localhost unless this is true.
+  allow_insecure_http: false
+  # Self-signed HTTPS: trust exactly this certificate ("sha256/…", printed by
+  # the web server at startup). Empty = normal certificate checks.
+  cert_fingerprint: ""
+
+engine:
+  host: 127.0.0.1               # engine PC hostname / IP
+  port: 5555
+  # auto   = start engine.py on this PC when host is 127.0.0.1/localhost
+  # always = always start it here;  never = only connect (engine runs elsewhere)
+  spawn: auto
+  # Must equal server.auth_token in the engine PC's configs/engine.yaml.
+  auth_token: ""
+  # Engine's CurveZMQ public key (python engine.py --gen-keys). Empty = no
+  # encryption. Set it whenever the engine is reached over an untrusted network.
+  server_public_key: ""
+
+media:
+  # How a video/image picked on this PC reaches the engine:
+  # auto   = upload it when the engine is remote and no path_map entry applies
+  # always = always upload;  never = send the path as-is (shared storage)
+  upload: auto
+  upload_chunk_mb: 8
+  # Shared folders seen by both PCs: rewrite the path instead of uploading.
+  path_map: []
+  #  - local: "Z:/drone-videos"
+  #    engine: "/mnt/drone-videos"

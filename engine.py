@@ -20,6 +20,7 @@ import math
 import os
 import queue
 import re
+import sys
 import threading
 import time
 import traceback
@@ -29,6 +30,8 @@ from typing import TYPE_CHECKING, Dict, List, Optional
 
 import cv2
 import zmq
+
+import engine_service
 
 # torch / ultralytics / the detection package cost ~4s warm and several times
 # that on a cold start. Importing them here would push the whole cost in front
@@ -161,7 +164,7 @@ def _deep_merge(base: Dict, override: Dict) -> Dict:
     return merged
 
 
-CONFIG_PATH = os.path.join(os.path.dirname(__file__), "configs", "runtime_detector.json")
+CONFIG_PATH = os.path.join(engine_service.ENGINE_DIR, "configs", "runtime_detector.json")
 
 
 def load_runtime_config() -> Dict:
@@ -1756,37 +1759,63 @@ def apply_settings(updates: Dict) -> Dict:
 
 
 def main() -> None:
-    # ENGINE_BIND=0.0.0.0 is only for running inside a container (podman.mk),
-    # where the port is published to the host's loopback; default stays local.
-    bind_host = os.environ.get("ENGINE_BIND", "127.0.0.1")
-    bind_port = int(os.environ.get("ENGINE_PORT", "5555"))
+    # configs/engine.yaml (+ env overrides): bind address, port, auth token,
+    # CurveZMQ key, upload storage. Default bind stays loopback; set
+    # server.bind: 0.0.0.0 to serve desktops on other PCs.
+    service_cfg = engine_service.load_service_config()
+    server_cfg = service_cfg["server"]
+    bind_host = str(server_cfg["bind"])
+    bind_port = int(server_cfg["port"])
+    files = engine_service.FileService(
+        service_cfg["storage"],
+        extra_readable=[os.path.abspath(EVENT_CONFIG["save_directory"])],
+    )
+    files.prune(keep_paths=[])
+
     context = zmq.Context()
     socket = context.socket(zmq.REP)
     try:
+        public_key = engine_service.secure_socket(socket, server_cfg)
         socket.bind(f"tcp://{bind_host}:{bind_port}")
-    except zmq.ZMQError as exc:
+    except (zmq.ZMQError, RuntimeError, ValueError) as exc:
         # Almost always EADDRINUSE: a previous engine process didn't exit
         # cleanly (app force-closed / crashed) and still holds the port, or a
         # second app instance is starting. Emit a clear, parseable line the
         # Electron side can surface instead of a cryptic traceback, then exit.
-        print(
-            f"[AI Engine ERR] port {bind_port} bind failed ({exc}). "
-            "An old engine process is likely still running and holding the port. "
-            "Close it (Task Manager -> python.exe) or restart the PC, then relaunch.",
-            flush=True,
-        )
+        if isinstance(exc, zmq.ZMQError):
+            detail = (
+                f"port {bind_port} bind failed ({exc}). "
+                "An old engine process is likely still running and holding the port. "
+                "Close it (Task Manager -> python.exe) or restart the PC, then relaunch."
+            )
+        else:
+            detail = f"invalid server config: {exc}"
+        print(f"[AI Engine ERR] {detail}", flush=True)
         socket.close(0)
         context.term()
         raise SystemExit(1)
 
+    print(f"[AI Engine] listening on tcp://{bind_host}:{bind_port}"
+          f" (auth {'on' if server_cfg['auth_token'] else 'off'},"
+          f" encryption {'CurveZMQ' if public_key else 'off'})", flush=True)
+    if public_key:
+        print(f"[AI Engine] CurveZMQ public key (desktop.yaml engine.server_public_key): {public_key}", flush=True)
+    engine_service.warn_if_exposed(server_cfg)
     print("[AI Engine] READY", flush=True)
     threading.Thread(target=load_pipeline, daemon=True).start()
 
     while True:
         try:
-            message = socket.recv_string()
-            data = json.loads(message)
+            # Frame 0 is the JSON request; any further frames are binary
+            # attachments (upload chunks).
+            frames = socket.recv_multipart()
+            blobs = frames[1:]
+            data = json.loads(frames[0].decode("utf-8"))
             req_type = data.get("type")
+
+            if not engine_service.is_authorized(data, server_cfg):
+                socket.send_string(json.dumps({"status": "error", "msg": "unauthorized: auth token mismatch"}))
+                continue
 
             if req_type == "status":
                 layers = pipeline.describe_active_layers() if pipeline else {}
@@ -1807,6 +1836,25 @@ def main() -> None:
 
             if req_type == "ping":
                 socket.send_string(json.dumps({"status": "pong"}))
+                continue
+
+            # ---- file transfer (desktops on other PCs) ----
+            if req_type == "upload_begin":
+                socket.send_string(json.dumps(files.upload_begin(data)))
+                continue
+
+            if req_type == "upload_chunk":
+                socket.send_string(json.dumps(files.upload_chunk(data, blobs)))
+                continue
+
+            if req_type == "upload_end":
+                active = [current_session.video_path] if current_session else []
+                socket.send_string(json.dumps(files.upload_end(data, active)))
+                continue
+
+            if req_type == "read_file":
+                reply, chunk = files.read_file(data)
+                socket.send_multipart([json.dumps(reply).encode("utf-8")] + ([chunk] if chunk is not None else []))
                 continue
 
             if req_type == "video_status":
@@ -1890,4 +1938,14 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if engine_service.FROZEN:
+        # Packaged engine: relative model paths and results/ live next to the
+        # executable, whichever folder it was launched from.
+        import multiprocessing
+
+        multiprocessing.freeze_support()
+        os.chdir(engine_service.ENGINE_DIR)
+    if "--gen-keys" in sys.argv[1:]:
+        engine_service.generate_curve_keys()
+        raise SystemExit(0)
     main()

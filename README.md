@@ -1,11 +1,16 @@
 # drone-vision-system
 
-Desktop app for detecting people and vehicles in drone video. It has two parts:
+Desktop app for detecting people and vehicles in drone video. It has three parts,
+which can run on one PC or on three:
 
 - **Engine** ([`engine.py`](engine.py)): Python with PyTorch and Ultralytics. It loads
   the detection models and analyzes video, and listens for requests on ZeroMQ port 5555.
-- **UI** ([`src/`](src/)): an Electron app in TypeScript. It starts the engine (or
-  connects to one that is already running) and shows the results.
+- **Desktop app** ([`src/main/`](src/main/)): an Electron app in TypeScript. It starts
+  the engine (or connects to one on another PC) and shows the UI.
+- **Web server** ([`src/web-server/`](src/web-server/)), optional: serves the UI so
+  desktops load it from one place instead of the copy bundled with the app.
+
+See [Running on separate PCs](#running-on-separate-pcs) to split them up.
 
 ## Getting started
 
@@ -132,8 +137,10 @@ points at `out/main/index.js`.
 | --- | --- | --- |
 | [`src/main/`](src/main/) | Electron main process (Node) | Window, Python engine lifecycle, ZeroMQ client, folder watcher, IPC handlers |
 | [`src/preload/`](src/preload/) | Preload | The only bridge to the main process: exposes `window.api` |
-| [`src/shared/ipc.ts`](src/shared/ipc.ts) | Both | IPC channel names and payload types. Add a channel here first |
+| [`src/shared/ipc.ts`](src/shared/ipc.ts) | Both | IPC channel names and payload types. Add a channel here first; bump `IPC_VERSION` on breaking changes |
+| [`src/shared/config.ts`](src/shared/config.ts) | Both | Schema and validation for `configs/desktop.yaml` |
 | [`src/renderer/`](src/renderer/) | Window (browser, no Node) | `index.html`, `styles.css`, and the UI modules in `src/` |
+| [`src/web-server/`](src/web-server/) | Node (separate service) | Static server for the built UI (`out/renderer`) |
 
 The window runs with `contextIsolation` on and no Node access. The renderer
 calls the main process only through `api.invoke('<channel>', ...)` and
@@ -164,6 +171,131 @@ from macOS.
 
 `ENGINE_EXTERNAL=1` still works with every host command, for an engine that is already
 running (for example `make podman-engine`).
+
+## Running on separate PCs
+
+Each service reads its own YAML file in `configs/`. Only the `*.example.yaml` files
+are committed; the real files are per-PC and gitignored because they can hold tokens
+and keys. `make configs` copies the examples into place. With no config files at all,
+everything runs on one PC exactly as before.
+
+```
+ Web server PC              Desktop PC                       Engine PC
+ configs/web.yaml           configs/desktop.yaml             configs/engine.yaml
+ make web                   make start                       make engine
+┌────────────────┐  HTTPS  ┌──────────────────────┐ ZeroMQ  ┌───────────────┐
+│ out/renderer   │ ──────▶ │ Electron shell       │ ──────▶ │ engine.py     │
+│ + version.json │  (UI)   │ IPC, media://, files │ token + │ models, video │
+└────────────────┘         └──────────────────────┘ Curve   └───────────────┘
+```
+
+### 1. Engine PC
+
+```sh
+make configs                 # then edit configs/engine.yaml:
+                             #   server.bind: 0.0.0.0
+                             #   server.auth_token: <python -c "import secrets; print(secrets.token_urlsafe(32))">
+make engine-keys             # prints curve_secret_key (engine.yaml) and server_public_key (desktops)
+make engine                  # logs "listening on tcp://0.0.0.0:5555 (auth on, encryption CurveZMQ)"
+```
+
+Open TCP 5555 in the firewall, only to the desktop PCs. Without `auth_token`, anyone
+who can reach the port controls the engine, and the engine logs a warning at startup.
+
+### 2. Web server PC (optional)
+
+```sh
+make configs
+make web-cert WEB_CERT_CN=ui-server.local   # self-signed cert in configs/tls/
+#   configs/web.yaml: tls.cert / tls.key → configs/tls/web.crt / web.key
+#   optional: allow: [10.0.20.0/24] to restrict which clients may load the UI
+make web                     # builds if needed; prints the certificate fingerprint
+```
+
+The server only serves static files. It never talks to the engine.
+
+### 3. Desktop PC
+
+Set these in the app under **Settings → Connection**, or in `configs/desktop.yaml`:
+
+| Setting | Value |
+| --- | --- |
+| UI web server URL | `https://ui-server.local:8443/` (empty = the UI bundled with the app) |
+| Certificate fingerprint | The `sha256/…` the web server printed (self-signed certs only) |
+| Engine address | Engine PC host and port. `spawn: auto` starts `engine.py` locally only for `127.0.0.1` |
+| Auth token / public key | The engine's `auth_token` and CurveZMQ public key |
+| Video file transfer | `auto`: files picked on this PC are uploaded to a remote engine. Add a path mapping (`Z:/videos => /mnt/videos`) if both PCs see the same share; then nothing is uploaded |
+
+**Connection → Test connection** pings the engine with the values in the form before
+you save them. Saving reconnects the engine, and reloads the UI if its URL changed.
+Environment variables (`UI_URL`, `ENGINE_HOST`, `ENGINE_PORT`, `ENGINE_EXTERNAL=1`,
+`ENGINE_AUTH_TOKEN`, `ENGINE_SERVER_PUBLIC_KEY`) override single keys at run time.
+The form shows them as locked.
+
+### What the desktop app protects against
+
+- **Remote UI:** the UI is loaded only if the server's `version.json` reports the same
+  `IPC_VERSION` as the app. Otherwise, or if the server is unreachable or its certificate
+  is wrong, the app uses its bundled UI and shows a notice. Plain `http://` to another host is
+  refused unless `ui.allow_insecure_http` is on.
+- **Navigation and IPC:** the window can't navigate away from the UI's origin, popups and
+  `<webview>` are blocked, and every IPC call is checked to come from the main frame of
+  that origin. Both pages carry a strict Content-Security-Policy.
+- **Local files:** the UI never uses `file://`. Videos and images go through `media://`.
+  `media://local/…` serves only files the user picked or ones in the watch folder.
+  `media://engine/…` fetches engine output, such as event images, over ZeroMQ, and the
+  engine serves only `storage.readable_dirs`.
+- **Uploads:** files are uploaded to the engine in chunks, keyed by path, size and mtime,
+  so re-running a video reuses the copy already there. The engine expires uploads after
+  `upload_ttl_hours` and keeps the folder under `upload_max_gb`.
+
+"Open event folder" can't work when the engine is on another PC. The app says where the
+folder is on the engine PC instead.
+
+## Release packages (Windows / Linux / macOS, x86_64)
+
+`make dist*` (see [dist.mk](dist.mk)) packages the **desktop app**
+(electron-builder) and the **engine** (engine.py frozen with PyInstaller) as
+native amd64 apps. Each target builds natively when the host can and falls
+back to podman (`linux/amd64` images) otherwise. `make dist-info` shows which
+one each target will use on your machine.
+
+| target | native on | podman fallback | output |
+| --- | --- | --- | --- |
+| `dist-desktop-linux` | Linux + npm | `electronuserland/builder:22-wine` | AppImage, tar.gz |
+| `dist-desktop-win` | Windows + npm | same image (NSIS under wine) | NSIS installer, zip |
+| `dist-desktop-mac` | macOS + npm | same image, **unsigned zip only** | dmg, zip |
+| `dist-engine-linux` | Linux | `Containerfile.engine-linux` | folder + tar.gz |
+| `dist-engine-win` | Windows | `Containerfile.engine-win` (wine, experimental) | folder + zip |
+| `dist-engine-mac` | macOS only | none | folder + tar.gz |
+
+```bash
+make dist                       # all six (dist-desktop + dist-engine)
+make dist-engine-linux          # one target
+make dist-desktop-win BUNDLE_ENGINE=1        # include the Windows engine in the installer
+make dist-engine-linux TORCH_INDEX=https://download.pytorch.org/whl/cu124   # CUDA torch
+make dist-engine-linux ENGINE_WEIGHTS=0      # don't copy *.pt next to the engine
+make dist-desktop-linux BUILD_RUNTIME=podman # force podman (or =native)
+```
+
+Output goes to `dist/desktop/drone-vision-<ver>-<os>-x64.*` and
+`dist/engine/drone-engine-<ver>-<os>-x64[.zip|.tar.gz]`.
+
+- **Engine package**: run `drone-engine[.exe]` from its folder. It reads
+  `configs/engine.yaml` (copy `engine.example.yaml`) and
+  `configs/runtime_detector.json` next to the executable. Model weights named
+  in `runtime_detector.json` are copied there too. `results/` is written there.
+  Linux and Windows builds use CPU torch unless `TORCH_INDEX` says otherwise.
+- **Desktop package**: settings are saved in the per-user app-data folder
+  (`desktop.yaml`), not inside the app. With `BUNDLE_ENGINE=1` the app spawns
+  the bundled engine. Without it, point Settings → Connection at an engine PC.
+  `ENGINE_BIN=/path/to/drone-engine` overrides which engine it spawns.
+- PyInstaller can't cross-compile. The macOS engine must be built on a Mac. On
+  Apple Silicon it needs an x86_64 venv (`PY_BOOT="arch -x86_64 python3"`), and
+  the last torch release for macOS x86_64 is 2.2.x. The Windows engine built
+  under wine is best-effort. Build it on Windows for anything you ship.
+- macOS apps are unsigned unless `CSC_NAME` names a signing identity. Users
+  may need right-click → Open the first time.
 
 ## Node dependencies (`node_modules`)
 

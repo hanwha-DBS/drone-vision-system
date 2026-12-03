@@ -2,18 +2,19 @@
 // every element referenced at import time already exists.
 import { initActions } from './actions';
 import { initAnalysis, setMissionState, setSnapshotView } from './analysis';
+import { api } from './api';
 import { intervalRange, intervalValue, lastDetected, profileMeta, profileSelect, samplingMeta } from './dom';
 import { checkModelStatus, initEngineStatus, scheduleModelStatusPoll } from './engine-status';
 import { initEvents } from './events';
 import { handleGalleryKey, initGallery } from './gallery';
 import { initGauge } from './gauge';
 import { initGeo } from './geo';
-import { bindAttr, bindText, fmtNumber, initI18n } from './i18n';
-import { applyMode, initModes, loadSettings, updateQueueBadge } from './modes';
+import { bindAttr, bindText, fmtNumber, initI18n, t } from './i18n';
+import { applyMode, initModes, loadSettings, pushToast, updateQueueBadge } from './modes';
 import { initNav } from './nav';
 import { initPlayback } from './playback';
 import { handleSettingsKey, initSettings } from './settings';
-import { byId } from './util';
+import { byId, escapeHtml } from './util';
 // Imported (not a relative <img src>) so Vite resolves it in both the dev
 // server and the build; the same file is the window icon in src/main/window.ts.
 import logoUrl from '../../../Resources/hanwha.ico?url';
@@ -56,3 +57,14 @@ updateQueueBadge();
 void applyMode(true);
 void checkModelStatus();
 scheduleModelStatusPoll();
+
+// Tell the user when the configured web-server UI could not be used (this
+// page is then the bundled copy), or when configs/desktop.yaml is broken.
+void api.invoke('get-app-config').then((cfg) => {
+    if (cfg.ui.fallback_reason) {
+        pushToast(t('toast.uiFallback'), escapeHtml(cfg.ui.fallback_reason), 'var(--danger)', 12000);
+    }
+    if (cfg.load_error) {
+        pushToast(t('toast.configError'), escapeHtml(cfg.load_error), 'var(--danger)', 12000);
+    }
+});

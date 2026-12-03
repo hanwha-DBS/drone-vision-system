@@ -12,14 +12,22 @@
  *                   message or a file name), in which case it is left alone.
  *                   onLangChange(fn) for anything rendered from state.
  *
- * Translations live in ./dict.ts. Korean is the source language and the
- * fallback for any missing translation.
+ * Translations live in ./locales/<lang>.ts, one file per language. en.ts is
+ * the source language: it defines the message keys, and every other locale is
+ * type-checked against it. English is also the default UI language and the
+ * runtime fallback for a missing translation; an unknown key renders as the
+ * key itself.
  * ======================================================================== */
-import { D } from './dict';
+import en, { type Messages } from './locales/en';
+import ko from './locales/ko';
+import ja from './locales/ja';
+import zhTW from './locales/zh-TW';
+import zhCN from './locales/zh-CN';
+import es from './locales/es';
 
 export const LANGS = [
-    { code: 'ko', label: '한국어' },
     { code: 'en', label: 'English' },
+    { code: 'ko', label: '한국어' },
     { code: 'ja', label: '日本語' },
     { code: 'zh-TW', label: '繁體中文' },
     { code: 'zh-CN', label: '简体中文' },
@@ -30,11 +38,18 @@ export type Lang = (typeof LANGS)[number]['code'];
 /** Substitution values; lazy values re-format on every stringification. */
 export type Vars = Record<string, unknown>;
 
-const LANG_INDEX = Object.fromEntries(LANGS.map((l, i) => [l.code, i])) as Record<Lang, number>;
+const MESSAGES: Record<Lang, Partial<Messages>> = {
+    en,
+    ko,
+    ja,
+    'zh-TW': zhTW,
+    'zh-CN': zhCN,
+    es,
+};
 const STORAGE_KEY = 'dvs.uiLang';
 
 const isLang = (value: unknown): value is Lang =>
-    typeof value === 'string' && Object.prototype.hasOwnProperty.call(LANG_INDEX, value);
+    typeof value === 'string' && Object.prototype.hasOwnProperty.call(MESSAGES, value);
 
 function detectInitialLang(): Lang {
     try {
@@ -43,14 +58,14 @@ function detectInitialLang(): Lang {
     } catch {
         /* storage unavailable */
     }
-    return 'ko';
+    return 'en';
 }
 
 let currentLang: Lang = detectInitialLang();
 
 export function t(key: string, vars?: Vars): string {
-    const entry = D[key];
-    let s = entry ? (entry[LANG_INDEX[currentLang]] ?? entry[0]) : key;
+    const k = key as keyof Messages;
+    let s = MESSAGES[currentLang][k] ?? en[k] ?? key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
     return s;
 }
@@ -62,8 +77,8 @@ export function t(key: string, vars?: Vars): string {
 // on a language switch without the caller doing anything. Wrap in String()
 // to assign one directly to textContent.
 const LOCALES: Record<Lang, string> = {
-    ko: 'ko-KR',
     en: 'en-US',
+    ko: 'ko-KR',
     ja: 'ja-JP',
     'zh-TW': 'zh-TW',
     'zh-CN': 'zh-CN',
@@ -72,7 +87,7 @@ const LOCALES: Record<Lang, string> = {
 const fmtCache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
 
 export function getLocale(): string {
-    return LOCALES[currentLang] || 'ko-KR';
+    return LOCALES[currentLang] || 'en-US';
 }
 
 function cached<F extends Intl.NumberFormat | Intl.DateTimeFormat, O>(

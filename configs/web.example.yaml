@@ -1,0 +1,18 @@
+# Web server PC — serves the built UI (npm run build → out/renderer).
+# Copy to configs/web.yaml. Overrides: WEB_CONFIG (file path), WEB_HOST, WEB_PORT.
+# Run with:  make web
+
+host: 0.0.0.0
+port: 8443
+root: out/renderer              # relative to the repo root
+
+# HTTPS (recommended). With a self-signed certificate, put the fingerprint the
+# server prints at startup into each desktop's ui.cert_fingerprint.
+#   make web-cert   → configs/tls/web.crt + web.key (self-signed, 825 days)
+tls:
+  cert: ""                      # e.g. configs/tls/web.crt
+  key: ""                       # e.g. configs/tls/web.key
+
+# Only these clients may load the UI (IPs or IPv4 CIDRs). Empty = anyone.
+allow: []
+#  - 10.0.20.0/24

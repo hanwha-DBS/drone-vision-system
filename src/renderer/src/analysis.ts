@@ -69,9 +69,9 @@ import {
     basename,
     dirname,
     escapeHtml,
+    localMediaUrl,
     riskClass,
     riskSummaryKey,
-    toFileUrl,
 } from './util';
 
 // ============ Risk / mission state ============
@@ -256,7 +256,7 @@ export function beginAnalysisUI(response: StartVideoReply, source: 'manual' | 'a
         liveVideo.style.display = 'none';
         liveStreamImg.style.display = 'block';
     } else {
-        liveVideo.src = toFileUrl(response.selected_path || '');
+        liveVideo.src = localMediaUrl(response.selected_path || '');
         liveVideo.currentTime = 0;
         liveVideo.playbackRate = 1;
         liveVideo.play().catch(() => {});

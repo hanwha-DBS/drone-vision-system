@@ -89,14 +89,15 @@ export function clearQueue(): void {
     updateQueueBadge();
 }
 
-function pushAutoToast(filePath: string): void {
+/** Show a toast in the corner; it fades out after `ms`. */
+export function pushToast(title: string, body: string, color = 'var(--accent)', ms = 3800): void {
     const node = document.createElement('div');
     node.className = 'toast';
     node.innerHTML = `
-        <div class="toast-bar" style="background: var(--accent)"></div>
+        <div class="toast-bar" style="background: ${color}"></div>
         <div>
-            <div class="toast-title">${escapeHtml(t('toast.newVideo'))}</div>
-            <div class="toast-body">${escapeHtml(basename(filePath))}<br>${escapeHtml(t('toast.queued'))}</div>
+            <div class="toast-title">${escapeHtml(title)}</div>
+            <div class="toast-body">${body}</div>
         </div>
     `;
     toastStack.appendChild(node);
@@ -105,7 +106,14 @@ function pushAutoToast(filePath: string): void {
         node.style.opacity = '0';
         node.style.transform = 'translateX(20px)';
         setTimeout(() => node.remove(), 400);
-    }, 3800);
+    }, ms);
+}
+
+function pushAutoToast(filePath: string): void {
+    pushToast(
+        t('toast.newVideo'),
+        `${escapeHtml(basename(filePath))}<br>${escapeHtml(t('toast.queued'))}`
+    );
 }
 
 // ---- Mode switching ----

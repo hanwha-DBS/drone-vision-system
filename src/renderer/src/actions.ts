@@ -38,7 +38,7 @@ import { openPreviewModal } from './gallery';
 import { bindAttr, bindHtml, bindText, fmtNumber, t } from './i18n';
 import { clearQueue, saveSettings, updateWatchFolderUI } from './modes';
 import { state } from './state';
-import { accent, basename, errorMsg, riskSummaryKey, toFileUrl } from './util';
+import { accent, basename, errorMsg, localMediaUrl, riskSummaryKey } from './util';
 
 // ============ Mission-bar and panel buttons ============
 
@@ -108,7 +108,7 @@ async function onLoadImageClick(): Promise<void> {
     if (!picked || !picked.path) return;
 
     setSnapshotView('split');
-    snapshotImage.src = toFileUrl(picked.path);
+    snapshotImage.src = localMediaUrl(picked.path);
     analysisImage.removeAttribute('src');
     resetImageTags(); // photo mode has no capture sequence
     imagePair.classList.add('is-waiting');
@@ -149,6 +149,10 @@ async function onOpenEventFolderClick(): Promise<void> {
         return;
     }
     const response = await api.invoke('open-path', target);
+    if (response.code === 'remote_engine') {
+        bindText(statusLine, 'status.folderOnEngine', { path: target });
+        return;
+    }
     if (response.status !== 'ok') {
         bindText(statusLine, 'status.openFolderFail', { msg: errorMsg(response.msg) });
     }

@@ -1,4 +1,5 @@
 import { app, dialog, ipcMain, shell, type OpenDialogOptions } from 'electron';
+import { normalizeDesktopConfig, validateDesktopConfig } from '../shared/config';
 import type {
     EngineStatus,
     InvokeArgs,
@@ -9,16 +10,30 @@ import type {
     StartVideoReply,
     StatusReply,
 } from '../shared/ipc';
-import { isEngineReady, sendZmqRequest } from './engine';
+import { configPath, envOverrides, getConfig, getConfigLoadError, getFileConfig, saveConfig } from './config';
+import { isEngineReady, isEngineRemote, sendZmqRequest, testEngineConnection } from './engine';
+import { grantLocalFile, grantLocalFolder } from './media';
+import { resolveEnginePath } from './transfer';
 import { startFolderWatch, stopFolderWatch } from './watcher';
-import { getMainWindow } from './window';
+import { getMainWindow, getUiInfo, isTrustedSender } from './window';
 
-/** ipcMain.handle with argument/result types taken from the shared InvokeMap. */
+/**
+ * ipcMain.handle with argument/result types taken from the shared InvokeMap.
+ * Every call is checked against the sender: only our window's main frame,
+ * showing the UI we chose to load, may drive the app — not an iframe, and not
+ * a page the window was somehow navigated to.
+ */
 function handle<K extends InvokeChannel>(
     channel: K,
     fn: (...args: InvokeArgs<K>) => Promise<InvokeResult<K>> | InvokeResult<K>
 ): void {
-    ipcMain.handle(channel, (_event, ...args) => fn(...(args as InvokeArgs<K>)));
+    ipcMain.handle(channel, (event, ...args) => {
+        if (!isTrustedSender(event.senderFrame)) {
+            console.warn(`[IPC] rejected ${channel} from untrusted sender ${event.senderFrame?.url ?? '?'}`);
+            throw new Error('untrusted sender');
+        }
+        return fn(...(args as InvokeArgs<K>));
+    });
 }
 
 function showOpenDialog(options: OpenDialogOptions) {
@@ -47,10 +62,13 @@ async function startVideo(
     try {
         const analysisInterval = Number(options.analysis_interval_seconds || 3);
         const analysisProfile = String(options.analysis_profile || 'balanced');
+        // Remote engine: upload (or map) first. The reply keeps the local
+        // path in selected_path — that's what the renderer plays back.
+        const enginePath = await resolveEnginePath(options.video_path);
         const response = await sendZmqRequest<StartVideoReply>(
             {
                 type: 'start_video',
-                video_path: options.video_path,
+                video_path: enginePath,
                 analysis_interval_seconds: analysisInterval,
                 analysis_profile: analysisProfile,
                 // Manual file picks pause at the end so the user can scrub
@@ -100,6 +118,7 @@ export function registerIpcHandlers(): void {
         });
         if (canceled || filePaths.length === 0) return null;
 
+        grantLocalFile(filePaths[0]);
         return startVideo({ ...options, video_path: filePaths[0] }, true);
     });
 
@@ -109,7 +128,11 @@ export function registerIpcHandlers(): void {
         return startVideo(options, false);
     });
 
-    handle('get-engine-settings', () => engineCall<SettingsReply>({ type: 'get_settings' }));
+    handle('get-engine-settings', () =>
+        isEngineReady()
+            ? engineCall<SettingsReply>({ type: 'get_settings' }, 5000)
+            : { status: 'error', msg: 'engine not connected' }
+    );
 
     handle('save-engine-settings', (settings) =>
         engineCall<SettingsReply>({ type: 'update_settings', settings: settings ?? {} })
@@ -146,17 +169,19 @@ export function registerIpcHandlers(): void {
             filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'bmp', 'webp'] }],
         });
         if (canceled || filePaths.length === 0) return null;
+        grantLocalFile(filePaths[0]);
         return { path: filePaths[0] };
     });
 
     handle('analyze-image', async (imagePath, analysisProfile = 'balanced') => {
         if (!imagePath) return { status: 'error', msg: 'image path required' };
         try {
+            const enginePath = await resolveEnginePath(imagePath);
             // CPU full-stack analysis of one image can take a while — allow time.
             return await sendZmqRequest(
                 {
                     type: 'analyze_image',
-                    image_path: imagePath,
+                    image_path: enginePath,
                     analysis_profile: String(analysisProfile || 'balanced'),
                 },
                 180000
@@ -169,6 +194,9 @@ export function registerIpcHandlers(): void {
 
     handle('open-path', async (targetPath) => {
         if (!targetPath) return { status: 'error', msg: 'path is required' };
+        // Event folders are written by the engine; on another PC they can't
+        // be opened here. (Event images are still viewable via media://.)
+        if (isEngineRemote()) return { status: 'error', code: 'remote_engine', msg: targetPath };
         const error = await shell.openPath(targetPath);
         return error ? { status: 'error', msg: error } : { status: 'ok' };
     });
@@ -177,16 +205,55 @@ export function registerIpcHandlers(): void {
     handle('select-folder', async (title) => {
         const { canceled, filePaths } = await showOpenDialog({
             properties: ['openDirectory'],
-            title: (typeof title === 'string' && title) || '감시할 폴더 선택',
+            title: (typeof title === 'string' && title) || 'Select a folder to watch',
         });
         if (canceled || filePaths.length === 0) return null;
         return filePaths[0];
     });
 
-    handle('start-folder-watch', (folderPath) => startFolderWatch(folderPath));
+    handle('start-folder-watch', async (folderPath) => {
+        const res = await startFolderWatch(folderPath);
+        if (res.status === 'ok') grantLocalFolder(folderPath);
+        return res;
+    });
 
     handle('stop-folder-watch', () => {
         stopFolderWatch();
         return { status: 'ok' };
+    });
+
+    // ===== Desktop config (configs/desktop.yaml) =====
+    handle('get-app-config', () => ({
+        status: 'ok',
+        config: getFileConfig(),
+        effective: getConfig(),
+        overrides: envOverrides(),
+        config_path: configPath(),
+        load_error: getConfigLoadError(),
+        ui: getUiInfo(),
+        engine_remote: isEngineRemote(),
+        app_version: app.getVersion(),
+    }));
+
+    handle('save-app-config', (raw) => {
+        const next = normalizeDesktopConfig(raw);
+        const problems = validateDesktopConfig(next);
+        if (problems.length) return { status: 'error', msg: 'invalid config', problems };
+        try {
+            saveConfig(next); // listeners reconnect the engine / reload the UI
+            return { status: 'ok' };
+        } catch (err) {
+            return { status: 'error', msg: `could not write ${configPath()}: ${errorMessage(err)}` };
+        }
+    });
+
+    handle('test-engine-connection', (target) => {
+        const t = normalizeDesktopConfig({ engine: target }).engine;
+        return testEngineConnection({
+            host: t.host,
+            port: t.port,
+            auth_token: t.auth_token,
+            server_public_key: t.server_public_key,
+        });
     });
 }

@@ -1,0 +1,31 @@
+# Build image for the Linux x86_64 engine package (PyInstaller).
+# Holds dependencies only; the repo is bind-mounted at /app at run time and
+# scripts/build_engine.py writes dist/engine/. Always built for linux/amd64.
+# Debian bullseye (glibc 2.31) so the binary also runs on older distros.
+#
+#   make dist-engine-linux   (see dist.mk)
+
+ARG PYTHON_VERSION=3.11
+FROM docker.io/library/python:${PYTHON_VERSION}-slim-bullseye
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics \
+    MPLBACKEND=Agg
+
+# binutils: PyInstaller's objdump/strip; libgl/glib: OpenCV import during analysis
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends binutils libgl1 libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/*
+
+# CPU torch by default; pass --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cu124
+# (make dist-engine-linux TORCH_INDEX=...) for a CUDA build.
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+COPY requirements-python.txt /tmp/requirements-python.txt
+RUN pip install --index-url ${TORCH_INDEX} torch torchvision \
+ && pip install -r /tmp/requirements-python.txt \
+ && pip install "pyinstaller>=6.10" "pyinstaller-hooks-contrib>=2024.8"
+
+WORKDIR /app
+CMD ["python", "scripts/build_engine.py", "--os", "linux"]

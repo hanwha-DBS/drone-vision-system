@@ -9,6 +9,16 @@
  * every value it reads.
  */
 
+import type { ConfigProblem, DesktopConfig, OverridableKey } from './config';
+
+/**
+ * Version of this contract. The web server publishes the version its UI was
+ * built with (version.json); the desktop app only loads a remote UI built for
+ * the same version — otherwise the UI could call channels this app lacks.
+ * Bump on any breaking change to InvokeMap / EventMap / payload shapes.
+ */
+export const IPC_VERSION = 2;
+
 // ---------------------------------------------------------------- engine ---
 export interface LoadingStage {
     key?: string;
@@ -156,6 +166,48 @@ export interface ImageAnalysisReply extends StatusReply {
     risk_level?: string;
 }
 
+/** Where the UI was loaded from (see src/main/window.ts). */
+export interface UiInfo {
+    source: 'dev' | 'remote' | 'local';
+    url: string;
+    /** Set when ui.url is configured but the bundled UI was used instead. */
+    fallback_reason: string;
+}
+
+export interface AppConfigReply extends StatusReply {
+    /** As stored in configs/desktop.yaml (what Settings edits). */
+    config: DesktopConfig;
+    /** With environment overrides applied (what the app runs on). */
+    effective: DesktopConfig;
+    /** Keys forced by an environment variable → variable name. */
+    overrides: Partial<Record<OverridableKey, string>>;
+    config_path: string;
+    load_error: string;
+    ui: UiInfo;
+    engine_remote: boolean;
+    app_version: string;
+}
+
+export interface SaveAppConfigReply extends StatusReply {
+    problems?: ConfigProblem[];
+}
+
+export interface EngineTestTarget {
+    host: string;
+    port: number;
+    auth_token: string;
+    server_public_key: string;
+}
+
+export interface EngineTestReply extends StatusReply {
+    ms?: number;
+}
+
+export interface OpenPathReply extends StatusReply {
+    /** 'remote_engine': the folder lives on the engine PC. */
+    code?: 'remote_engine';
+}
+
 /** get-video-analysis-status: the engine's state, or an error marker. */
 export type VideoStatusReply = VideoState | { status: 'error'; message?: string };
 
@@ -174,11 +226,14 @@ export interface InvokeMap {
     'save-engine-settings': { args: [settings: EngineSettingsUpdate]; result: SettingsReply };
     'select-image': { args: []; result: { path: string } | null };
     'analyze-image': { args: [imagePath: string, analysisProfile: string]; result: ImageAnalysisReply };
-    'open-path': { args: [targetPath: string]; result: StatusReply };
+    'open-path': { args: [targetPath: string]; result: OpenPathReply };
     'select-folder': { args: [title: string]; result: string | null };
     'start-folder-watch': { args: [folderPath: string]; result: FolderWatchReply };
     'stop-folder-watch': { args: []; result: StatusReply };
     'quit-app': { args: []; result: StatusReply };
+    'get-app-config': { args: []; result: AppConfigReply };
+    'save-app-config': { args: [config: DesktopConfig]; result: SaveAppConfigReply };
+    'test-engine-connection': { args: [target: EngineTestTarget]; result: EngineTestReply };
 }
 
 export type InvokeChannel = keyof InvokeMap;
@@ -206,6 +261,9 @@ export const INVOKE_CHANNELS = [
     'start-folder-watch',
     'stop-folder-watch',
     'quit-app',
+    'get-app-config',
+    'save-app-config',
+    'test-engine-connection',
 ] as const satisfies readonly InvokeChannel[];
 
 // Compile error if a channel is in InvokeMap but missing from the list above.
@@ -226,10 +284,20 @@ export interface EngineCrash {
     detail: string;
 }
 
+export interface UploadProgress {
+    name: string;
+    sent: number;
+    total: number;
+}
+
 export interface EventMap {
     'engine-ready': undefined;
     'engine-crashed': EngineCrash;
+    /** Connection settings changed; waiting for the engine again. */
+    'engine-reconnecting': undefined;
     'watched-file-ready': WatchedFile;
+    /** A file is being uploaded to a remote engine. */
+    'upload-progress': UploadProgress;
 }
 
 export type EventChannel = keyof EventMap;
@@ -237,7 +305,9 @@ export type EventChannel = keyof EventMap;
 export const EVENT_CHANNELS = [
     'engine-ready',
     'engine-crashed',
+    'engine-reconnecting',
     'watched-file-ready',
+    'upload-progress',
 ] as const satisfies readonly EventChannel[];
 
 export type MissingEventChannels = AssertNever<

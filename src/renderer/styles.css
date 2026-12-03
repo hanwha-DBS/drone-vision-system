@@ -1861,3 +1861,71 @@ input:focus-visible, [tabindex]:focus-visible {
     border-radius: 50%;
     animation: enginePrepSpin 0.8s linear infinite;
 }
+
+/* ---------- Settings → Connection ---------- */
+.setting-row.stack { grid-template-columns: 1fr; gap: 8px; }
+.setting-row.stack .setting-desc { max-width: none; }
+.setting-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--bg-softer);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    resize: vertical;
+}
+.setting-input:focus { outline: none; border-color: var(--accent); }
+.setting-input:disabled, .setting-select:disabled { opacity: 0.55; cursor: not-allowed; }
+.setting-input.invalid { border-color: var(--danger, #ff5d5d); }
+.setting-select {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg-softer);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    font-size: 13px;
+}
+.conn-addr { display: flex; align-items: center; gap: 6px; }
+.conn-addr .setting-input.port { width: 96px; flex: none; text-align: right; }
+.conn-colon { color: var(--muted); font-weight: 700; }
+.conn-source {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    word-break: break-all;
+}
+.conn-warn {
+    font-size: 12px;
+    color: var(--warning, #f5b843);
+    background: rgba(245, 184, 67, 0.08);
+    border: 1px solid rgba(245, 184, 67, 0.3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+.conn-test-result { max-width: none; word-break: break-word; }
+.conn-test-result.ok { color: var(--accent); }
+.conn-test-result.err { color: var(--danger, #ff5d5d); }
+.conn-file { margin-top: 8px; max-width: none; word-break: break-all; }
+.env-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--warning, #f5b843);
+    border: 1px solid rgba(245, 184, 67, 0.4);
+    vertical-align: middle;
+}
+#engineSettingsGroups { display: flex; flex-direction: column; gap: 18px; }
+#engineSettingsGroups.is-disabled .settings-group { opacity: 0.45; pointer-events: none; }
+.engine-unavailable {
+    font-size: 12px;
+    color: var(--warning, #f5b843);
+    padding: 0 4px;
+}

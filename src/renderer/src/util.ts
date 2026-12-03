@@ -14,8 +14,25 @@ export function escapeHtml(text: unknown): string {
     );
 }
 
-export function toFileUrl(filePath: string): string {
-    return encodeURI(`file:///${String(filePath).replace(/\\/g, '/')}`);
+function base64Url(text: string): string {
+    const bytes = new TextEncoder().encode(text);
+    let bin = '';
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * URL for a file on this PC that the user picked (or that is in the watch
+ * folder). Served by the main process's media:// handler — file:// URLs
+ * don't load when the UI comes from the web server.
+ */
+export function localMediaUrl(filePath: string): string {
+    return `media://local/${base64Url(String(filePath))}`;
+}
+
+/** URL for a file the engine wrote (event images) — may be on another PC. */
+export function engineMediaUrl(filePath: string): string {
+    return `media://engine/${base64Url(String(filePath))}`;
 }
 
 export function basename(p: string | null | undefined): string {

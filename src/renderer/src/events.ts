@@ -2,7 +2,7 @@ import type { RecentEvent } from '../../shared/ipc';
 import { recentEvents } from './dom';
 import { openGallery } from './gallery';
 import { bindText, fmtNumber, onLangChange, t } from './i18n';
-import { escapeHtml, formatEventTime, riskClass, toFileUrl } from './util';
+import { engineMediaUrl, escapeHtml, formatEventTime, riskClass } from './util';
 
 // ============ Event archive ============
 // Only rebuild the archive when the event set actually changes — the status
@@ -40,7 +40,7 @@ export function renderRecentEvents(events: RecentEvent[] | null | undefined): vo
             const level = String(event.risk_level || 'clear').toLowerCase();
             const klass = riskClass(level);
             const img = event.path
-                ? `<img class="event-thumb" data-caption="${escapeHtml(`${formatEventTime(event.timestamp)} / ${event.path || ''}`)}" src="${toFileUrl(event.path)}?t=${encodeURIComponent(event.frame_index || idx)}" alt="event-${idx}">`
+                ? `<img class="event-thumb" data-caption="${escapeHtml(`${formatEventTime(event.timestamp)} / ${event.path || ''}`)}" src="${engineMediaUrl(event.path)}?t=${encodeURIComponent(event.frame_index || idx)}" alt="event-${idx}">`
                 : '';
             const persons = Number(event.persons || 0);
             const vehicles = Number(event.vehicles || 0);

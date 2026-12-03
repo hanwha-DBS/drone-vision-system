@@ -218,3 +218,10 @@ node_modules/
 # electron-vite build output
 out/
 package-lock.json
+
+# Per-PC service configs (may hold tokens/keys) — the *.example.yaml files are tracked
+configs/desktop.yaml
+configs/engine.yaml
+configs/web.yaml
+configs/tls/
+results/uploads/

@@ -1,0 +1,25 @@
+# Build image for the Windows x64 engine package: Windows Python under wine
+# running PyInstaller, so the result is a real .exe. EXPERIMENTAL — torch's
+# PyInstaller hooks import torch under wine, which mostly works for CPU torch
+# but isn't guaranteed. A native build on Windows (make dist-engine-win on a
+# Windows PC with .venv set up) is the reliable path.
+#
+#   make dist-engine-win   (see dist.mk)
+
+ARG PYWINE_TAG=3.11
+FROM docker.io/tobix/pywine:${PYWINE_TAG}
+
+ENV WINEDEBUG=-all \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    YOLO_CONFIG_DIR=C:\\tmp\\ultralytics \
+    MPLBACKEND=Agg
+
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+COPY requirements-python.txt /tmp/requirements-python.txt
+RUN wine python -m pip install --index-url ${TORCH_INDEX} torch torchvision \
+ && wine python -m pip install -r /tmp/requirements-python.txt \
+ && wine python -m pip install "pyinstaller>=6.10" "pyinstaller-hooks-contrib>=2024.8"
+
+WORKDIR /app
+CMD ["wine", "python", "scripts/build_engine.py", "--os", "win"]

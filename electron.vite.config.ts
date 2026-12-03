@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'electron-vite';
+import type { Plugin } from 'vite';
+import { IPC_VERSION } from './src/shared/ipc';
 
 // Default layout (electron-vite conventions):
 //   src/main/index.ts      → out/main/index.js      (main process)
@@ -15,8 +18,28 @@ const pollOptions = { usePolling: true, interval: 300 };
 // Rebuild main/preload on change (only used with `electron-vite dev --watch`).
 const nodeBuild = polling ? { build: { watch: { chokidar: pollOptions } } } : {};
 
+// out/renderer/version.json — the web server serves it next to the UI, and the
+// desktop app reads it before loading a remote UI to make sure the UI was
+// built for the same IPC contract (src/shared/ipc.ts IPC_VERSION).
+function versionManifest(): Plugin {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+    return {
+        name: 'drone-version-manifest',
+        generateBundle() {
+            this.emitFile({
+                type: 'asset',
+                fileName: 'version.json',
+                source: JSON.stringify({ app: pkg.version, ipc: IPC_VERSION, built: new Date().toISOString() }, null, 2),
+            });
+        },
+    };
+}
+
 export default defineConfig({
     main: nodeBuild,
     preload: nodeBuild,
-    renderer: polling ? { server: { watch: pollOptions } } : {},
+    renderer: {
+        plugins: [versionManifest()],
+        ...(polling ? { server: { watch: pollOptions } } : {}),
+    },
 });

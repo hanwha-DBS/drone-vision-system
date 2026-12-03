@@ -267,4 +267,21 @@ export function initEngineStatus(): void {
         setEngineBanner(detail ? t('engine.exitedDetail', { detail }) : t('engine.exitedUnexpected'));
         stopPolling();
     });
+
+    // Settings changed the engine address/credentials: start over.
+    api.on('engine-reconnecting', () => {
+        setEngineBanner(null);
+        setEngineReady(false);
+        bindText(statusLine, 'engine.reconnecting');
+    });
+
+    // A file is being sent to an engine on another PC.
+    api.on('upload-progress', ({ name, sent, total }) => {
+        const pct = total > 0 ? (sent / total) * 100 : 100;
+        bindText(statusLine, 'status.uploading', {
+            name,
+            pct: fmtNumber(Math.floor(pct)),
+            mb: fmtNumber(Math.round(total / (1024 * 1024))),
+        });
+    });
 }
