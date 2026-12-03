@@ -213,3 +213,4 @@ desktop.ini
 .podman/
 
 node_modules/
+*.part
