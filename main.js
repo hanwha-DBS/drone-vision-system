@@ -108,7 +108,32 @@ function freeEnginePort() {
     });
 }
 
+// ENGINE_EXTERNAL=1: the engine is already running elsewhere (e.g. a podman
+// container publishing :5555 — see podman.mk). Don't spawn one, and don't run
+// freeEnginePort(), which would kill the container's port forwarder.
+async function waitForExternalEngine() {
+    console.log('[Main] ENGINE_EXTERNAL=1 — waiting for engine on :' + ENGINE_PORT);
+    for (;;) {
+        try {
+            const reply = await sendZmqRequest({ type: 'ping' }, 2000);
+            if (reply && reply.status === 'pong') break;
+        } catch {
+            // not up yet
+        }
+        await new Promise((r) => setTimeout(r, 1000));
+    }
+    engineReady = true;
+    console.log('[Main] external engine is ready');
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('engine-ready');
+    }
+}
+
 async function startPythonEngine() {
+    if (process.env.ENGINE_EXTERNAL === '1') {
+        return waitForExternalEngine();
+    }
+
     // Clear any orphaned engine holding the port before spawning a fresh one.
     await freeEnginePort();
 

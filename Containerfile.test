@@ -1,0 +1,34 @@
+# Test image for Drone Vision System (Python engine + detection pipeline).
+# Holds dependencies only — the repo is bind-mounted at /app at run time,
+# so code edits don't require a rebuild. CPU-only torch keeps it small.
+#
+#   make podman-build   (see podman.mk)
+
+ARG PYTHON_VERSION=3.11
+FROM docker.io/library/python:${PYTHON_VERSION}-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics \
+    HF_HOME=/root/.cache/huggingface \
+    MPLBACKEND=Agg
+
+# OpenCV (non-headless) runtime libs + lsof for port diagnostics
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 lsof \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+COPY requirements-python.txt /tmp/requirements-python.txt
+RUN pip install --index-url ${TORCH_INDEX} torch torchvision \
+ && pip install -r /tmp/requirements-python.txt \
+ && pip install ruff pytest
+
+# Remote debugger for podman-debug* targets (separate layer keeps torch cached)
+RUN pip install debugpy
+
+CMD ["python", "scripts/smoke_pipeline.py", "--skip-models"]

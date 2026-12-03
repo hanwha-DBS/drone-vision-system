@@ -1,0 +1,56 @@
+#!/bin/sh
+# Auto-bump VERSION (and package.json "version") on every commit.
+#
+#   git commit ...                 -> patch bump (0.9.1 -> 0.9.2)
+#   BUMP=minor git commit ...      -> minor bump (0.9.1 -> 0.10.0)
+#   BUMP=major git commit ...      -> major bump (0.9.1 -> 1.0.0)
+#   BUMP=none  git commit ...      -> no bump, no tag
+#
+# Skipped automatically for --amend, rebase and cherry-pick.
+set -e
+
+[ "${BUMP:-patch}" = "none" ] && exit 0
+
+git_dir=$(git rev-parse --git-dir)
+[ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ] && exit 0
+[ -f "$git_dir/CHERRY_PICK_HEAD" ] && exit 0
+[ -f "$git_dir/REVERT_HEAD" ] && exit 0
+
+# --amend: the commit being amended already carries its bump.
+parent_cmd=$(ps -o args= -p "$PPID" 2>/dev/null || true)
+case "$parent_cmd" in *--amend*) exit 0 ;; esac
+
+root=$(git rev-parse --show-toplevel)
+vfile="$root/VERSION"
+[ -f "$vfile" ] || echo "0.0.0" > "$vfile"
+
+cur=$(tr -d ' \r\n' < "$vfile")
+IFS=. read -r major minor patch <<V
+$cur
+V
+major=${major:-0}; minor=${minor:-0}; patch=${patch:-0}
+
+case "${BUMP:-patch}" in
+  major) major=$((major + 1)); minor=0; patch=0 ;;
+  minor) minor=$((minor + 1)); patch=0 ;;
+  patch) patch=$((patch + 1)) ;;
+  *) echo "pre-commit: unknown BUMP='$BUMP' (use patch|minor|major|none)" >&2; exit 1 ;;
+esac
+new="$major.$minor.$patch"
+
+if git rev-parse -q --verify "refs/tags/v$new" >/dev/null; then
+  echo "pre-commit: tag v$new already exists; fix VERSION or use BUMP=none" >&2
+  exit 1
+fi
+
+echo "$new" > "$vfile"
+git add "$vfile"
+
+pkg="$root/package.json"
+if [ -f "$pkg" ]; then
+  sed -E "1,/\"version\"/ s/(\"version\"[[:space:]]*:[[:space:]]*\")[^\"]*\"/\1$new\"/" "$pkg" > "$pkg.tmp" \
+    && mv "$pkg.tmp" "$pkg"
+  git add "$pkg"
+fi
+
+echo "version: $cur -> $new"

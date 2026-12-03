@@ -1,0 +1,16 @@
+#!/bin/sh
+# Tag the commit that bumped VERSION as v<version>.
+# On --amend the tag is moved to the amended commit.
+git_dir=$(git rev-parse --git-dir)
+[ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ] && exit 0
+
+# Only tag commits that actually changed VERSION.
+if git rev-parse -q --verify HEAD~1 >/dev/null; then
+  git diff --quiet HEAD~1 HEAD -- VERSION && exit 0
+fi
+
+ver=$(git show HEAD:VERSION 2>/dev/null | tr -d ' \r\n')
+[ -n "$ver" ] || exit 0
+
+git tag -f -a "v$ver" -m "drone $ver" HEAD >/dev/null
+echo "tagged: v$ver"

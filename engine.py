@@ -1756,17 +1756,21 @@ def apply_settings(updates: Dict) -> Dict:
 
 
 def main() -> None:
+    # ENGINE_BIND=0.0.0.0 is only for running inside a container (podman.mk),
+    # where the port is published to the host's loopback; default stays local.
+    bind_host = os.environ.get("ENGINE_BIND", "127.0.0.1")
+    bind_port = int(os.environ.get("ENGINE_PORT", "5555"))
     context = zmq.Context()
     socket = context.socket(zmq.REP)
     try:
-        socket.bind("tcp://127.0.0.1:5555")
+        socket.bind(f"tcp://{bind_host}:{bind_port}")
     except zmq.ZMQError as exc:
         # Almost always EADDRINUSE: a previous engine process didn't exit
         # cleanly (app force-closed / crashed) and still holds the port, or a
         # second app instance is starting. Emit a clear, parseable line the
         # Electron side can surface instead of a cryptic traceback, then exit.
         print(
-            f"[AI Engine ERR] port 5555 bind failed ({exc}). "
+            f"[AI Engine ERR] port {bind_port} bind failed ({exc}). "
             "An old engine process is likely still running and holding the port. "
             "Close it (Task Manager -> python.exe) or restart the PC, then relaunch.",
             flush=True,
